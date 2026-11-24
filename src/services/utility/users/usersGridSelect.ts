@@ -41,6 +41,8 @@ LEFT JOIN visitantes
 LEFT JOIN empresas
   ON empresas.id = cadastros.id_empresas
 
+WHERE users.arquivado = ?
+
 ORDER BY users.id ASC
 `;
 

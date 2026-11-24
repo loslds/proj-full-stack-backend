@@ -8,6 +8,7 @@ import {
   Repository
 } from 'typeorm';
 
+import { somenteAtivos } from '../../helpers/arquivado';
 import { UsersEntity } from './users.entity';
 import type { UsersCreate } from './users.dto';
 
@@ -50,7 +51,7 @@ export class UsersRepository {
     orderBy: FindOptionsOrder<UsersEntity> = { id: 'ASC' }
   ): Promise<UsersEntity[]> {
     return this.repo.find({
-      where,
+      where: somenteAtivos(where),
       relations: {
         cadastros: {
           empresas: true,
@@ -177,6 +178,7 @@ export class UsersRepository {
   }): Promise<UsersEntity[]> {
     const query = this.repo
       .createQueryBuilder('users')
+      .where('users.arquivado = 0')
       .leftJoinAndSelect('users.cadastros', 'cadastros')
       .leftJoinAndSelect('cadastros.empresas', 'empresas')
       .leftJoinAndSelect('cadastros.visitantes', 'visitantes')
@@ -223,6 +225,7 @@ export class UsersRepository {
   async findUsersAllActived(is_actived?: number): Promise<UsersEntity[]> {
     const query = this.repo
       .createQueryBuilder('users')
+      .where('users.arquivado = 0')
       .leftJoinAndSelect('users.cadastros', 'cadastros')
       .leftJoinAndSelect('cadastros.empresas', 'empresas')
       .leftJoinAndSelect('cadastros.visitantes', 'visitantes')
@@ -254,7 +257,7 @@ export class UsersRepository {
     cadastrosId: number
   ): Promise<UsersEntity[]> {
     return this.repo.find({
-      where: { id_cadastros: cadastrosId },
+      where: { id_cadastros: cadastrosId, arquivado: 0 },
       relations: {
         cadastros: {
           empresas: true,
@@ -276,6 +279,7 @@ export class UsersRepository {
   async listAllUsersDetails(): Promise<UsersEntity[]> {
     return this.repo
       .createQueryBuilder('users')
+      .where('users.arquivado = 0')
       .leftJoinAndSelect('users.cadastros', 'cadastros')
       .leftJoinAndSelect('cadastros.empresas', 'empresas')
       .leftJoinAndSelect('cadastros.visitantes', 'visitantes')

@@ -10,6 +10,7 @@ import {
   Repository
 } from 'typeorm';
 
+import { somenteAtivos } from '../../helpers/arquivado';
 import { FornecedoresEntity } from './fornecedores.entity';
 import type { FornecedoresCreate } from './fornecedores.dto';
 
@@ -65,7 +66,7 @@ export class FornecedoresRepository {
     orderBy: FindOptionsOrder<FornecedoresEntity> = { id: 'ASC' }
   ): Promise<FornecedoresEntity[]> {
     return this.repo.find({
-      where,
+      where: somenteAtivos(where),
       relations: {
         pessoas: true,
         empresas: true
@@ -181,7 +182,7 @@ export class FornecedoresRepository {
     nome: string
   ): Promise<FornecedoresEntity[]> {
     return this.repo.find({
-      where: { nome },
+      where: { nome, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -206,7 +207,7 @@ export class FornecedoresRepository {
     fantasy: string
   ): Promise<FornecedoresEntity[]> {
     return this.repo.find({
-      where: { fantasy },
+      where: { fantasy, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -220,6 +221,7 @@ export class FornecedoresRepository {
   ): Promise<FornecedoresEntity[]> {
     const query = this.repo
       .createQueryBuilder('fornecedores')
+      .where('fornecedores.arquivado = 0')
       .leftJoinAndSelect('fornecedores.pessoas', 'pessoas')
       .leftJoinAndSelect('fornecedores.empresas', 'empresas')
       .orderBy('fornecedores.nome', 'ASC');
@@ -239,6 +241,7 @@ export class FornecedoresRepository {
   ): Promise<FornecedoresEntity[]> {
     const query = this.repo
       .createQueryBuilder('fornecedores')
+      .where('fornecedores.arquivado = 0')
       .leftJoinAndSelect('fornecedores.pessoas', 'pessoas')
       .leftJoinAndSelect('fornecedores.empresas', 'empresas')
       .orderBy('fornecedores.fantasy', 'ASC');
@@ -262,6 +265,7 @@ export class FornecedoresRepository {
   }): Promise<FornecedoresEntity[]> {
     const query = this.repo
       .createQueryBuilder('fornecedores')
+      .where('fornecedores.arquivado = 0')
       .leftJoinAndSelect('fornecedores.pessoas', 'pessoas')
       .leftJoinAndSelect('fornecedores.empresas', 'empresas')
       .orderBy('fornecedores.id', 'ASC');
@@ -303,7 +307,7 @@ export class FornecedoresRepository {
     pessoasId: number
   ): Promise<FornecedoresEntity[]> {
     return this.repo.find({
-      where: { id_pessoas: pessoasId },
+      where: { id_pessoas: pessoasId, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -316,7 +320,7 @@ export class FornecedoresRepository {
     empresasId: number
   ): Promise<FornecedoresEntity[]> {
     return this.repo.find({
-      where: { id_empresas: empresasId },
+      where: { id_empresas: empresasId, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -328,6 +332,7 @@ export class FornecedoresRepository {
   async listAllFornecedoresDetails(): Promise<FornecedoresEntity[]> {
     return this.repo
       .createQueryBuilder('fornecedores')
+      .where('fornecedores.arquivado = 0')
       .leftJoinAndSelect('fornecedores.pessoas', 'pessoas')
       .leftJoinAndSelect('fornecedores.empresas', 'empresas')
       .orderBy('fornecedores.id', 'ASC')

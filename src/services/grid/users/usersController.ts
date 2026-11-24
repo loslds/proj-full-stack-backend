@@ -3,6 +3,7 @@
 
 import { Request, Response } from 'express';
 
+import { lerArquivadoDaQuery } from "../../../helpers/arquivado";
 import { AppDataSource } from '../../../config/db';
 
 import { usersGridSelect } from '../../utility/users/usersGridSelect';
@@ -12,7 +13,9 @@ export async function getUsersGrid(
   req: Request,
   res: Response
 ) {
-  const rows = await AppDataSource.query(usersGridSelect);
+  const rows = await AppDataSource.query(usersGridSelect, [
+    lerArquivadoDaQuery(req.query.arquivado),
+  ]);
 
   const result = rows.map(mapUsersGridRow);
 

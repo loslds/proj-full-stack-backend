@@ -6,7 +6,8 @@ import { ArquivadosController } from './arquivados.controller';
 import { ArquivadosRepository } from './arquivados.repository';
 import {
   arquivadoscreateValidation,
-  arquivadosupdateValidation
+  arquivadosupdateValidation,
+  arquivarValidation
 } from './arquivados.validation';
 
 const arquivadosRepository = new ArquivadosRepository(AppDataSource);
@@ -26,6 +27,13 @@ arquivadosRoute.get('/search', controller.searchArquivadosAll.bind(controller));
 
 // GET -> Histórico de um registro (tab_origem + id_origem)
 arquivadosRoute.get('/origem', controller.findAllArquivadosOrigem.bind(controller));
+
+// POST -> Arquiva um registro (marca arquivado = 1 na origem + grava o rastro)
+arquivadosRoute.post(
+  '/arquivar',
+  arquivarValidation,
+  controller.arquivar.bind(controller)
+);
 
 // POST -> Cria novo arquivado
 arquivadosRoute.post(
