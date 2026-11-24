@@ -10,6 +10,7 @@ export const systemTables = [
   'pessoas',
   'empresas',
   'arquivados',
+  'slides',
   'visitantes',
   'visitas',
   'consumidores',

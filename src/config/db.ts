@@ -7,6 +7,7 @@ import { SystablesEntity } from '../use-cases/systable/systables.entity';
 import { PessoasEntity } from './../use-cases/pessoa/pessoas.entity';
 import { EmpresasEntity } from './../use-cases/empresa/empresas.entity';
 import { ArquivadosEntity } from './../use-cases/arquivado/arquivados.entity';
+import { SlidesEntity } from './../use-cases/slide/slides.entity';
 import { VisitantesEntity } from './../use-cases/visitante/visitantes.entity';
 import { VisitasEntity } from './../use-cases/visita/visitas.entity';
 import { ConsumidoresEntity } from './../use-cases/consumidor/consumidores.entity';
@@ -57,6 +58,7 @@ export const AppDataSource = new DataSource({
     PessoasEntity,
     EmpresasEntity,
     ArquivadosEntity,
+    SlidesEntity,
     VisitantesEntity,
     VisitasEntity,      
     ConsumidoresEntity,
