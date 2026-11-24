@@ -5,6 +5,8 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
 import { getDailyJwtSecret } from "../../utils/dailyKey";
+import { logoutUsuario } from "../../services/acesso/logout.service";
+import { loginUsuario } from "../../services/acesso/login.service";
 import { validateMasterInput } from "../../utils/masterKeyValidator";
 
 type MasterBody = { masterKey?: unknown };
@@ -63,6 +65,54 @@ export class AuthController {
         success: false,
         message: "Erro interno ao autenticar.",
       });
+    }
+  };
+
+  /** POST /auth/login -> { identificador, senha } */
+  login = async (req: Request, res: Response) => {
+    try {
+      const r = await loginUsuario(req.body ?? {});
+
+      if (!r.ok) {
+        return res.status(r.status).json({
+          success: false,
+          message: r.message,
+          ...(r.minutos_restantes !== undefined && { minutos_restantes: r.minutos_restantes }),
+          ...(r.resgate !== undefined && { resgate: r.resgate })
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        token: r.token,
+        usuario: r.usuario,
+        id_login: r.id_login
+      });
+    } catch (err) {
+      console.error("Erro no login:", err);
+      return res.status(500).json({ success: false, message: "Erro interno do servidor." });
+    }
+  };
+
+  /** POST /auth/logout -> token no Authorization (Bearer) ou em { token } (sendBeacon) */
+  logout = async (req: Request, res: Response) => {
+    try {
+      const cab = req.headers.authorization ?? "";
+      const token = cab.startsWith("Bearer ") ? cab.slice(7) : (req.body ?? {}).token;
+      const r = await logoutUsuario(token);
+
+      if (!r.ok) {
+        return res.status(r.status).json({ success: false, message: r.message });
+      }
+
+      return res.status(200).json({
+        success: true,
+        minutos: r.minutos,
+        jaEncerrada: r.jaEncerrada
+      });
+    } catch (err) {
+      console.error("Erro no logout:", err);
+      return res.status(500).json({ success: false, message: "Erro interno do servidor." });
     }
   };
 }

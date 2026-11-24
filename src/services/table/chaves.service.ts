@@ -35,6 +35,7 @@ export const chavesService = {
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
 
         id_users INT UNSIGNED NOT NULL DEFAULT 0,
+        id_empresas INT UNSIGNED NOT NULL DEFAULT 0,
 
         identificador VARCHAR(60)
           NOT NULL
@@ -43,8 +44,9 @@ export const chavesService = {
         psw_hash VARCHAR(255)
           NOT NULL,
 
-        min_hash VARCHAR(255)
-          NOT NULL,
+        pin_hash VARCHAR(255)
+          NOT NULL
+          DEFAULT '',
 
         ativo TINYINT(1)
           NOT NULL
@@ -66,10 +68,18 @@ export const chavesService = {
           ON UPDATE CURRENT_TIMESTAMP,
 
         UNIQUE KEY uk_chaves_identificador_users (identificador, id_users),
+        UNIQUE KEY uk_chaves_empresa_identificador (id_empresas, identificador),
 
         INDEX idx_chaves_identificador (identificador),
         INDEX idx_chaves_id_users (id_users),
+        INDEX idx_chaves_id_empresas (id_empresas),
         INDEX idx_chaves_identificador_id_users (identificador, id_users),
+
+        CONSTRAINT fk_chaves_empresas
+          FOREIGN KEY (id_empresas)
+          REFERENCES empresas(id)
+          ON DELETE RESTRICT
+          ON UPDATE CASCADE,
 
         CONSTRAINT fk_chaves_users
           FOREIGN KEY (id_users)

@@ -9,9 +9,9 @@ SELECT
 
   chaves.identificador,
 
-  chaves.psw_hash,
+  chaves.id_empresas,
 
-  chaves.min_hash,
+  (chaves.pin_hash <> '') AS tem_pin,
 
   chaves.ativo,
 

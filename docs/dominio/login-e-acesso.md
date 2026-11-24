@@ -17,8 +17,8 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 ## Verificado no código
 
 - [código] `POST /api/auth/master` aceita data `YYYYMMDD`, PIN de 4 dígitos derivado da data ou `MASTER_STATIC`; emite JWT de 1 h assinado com `JWT_SEED::YYYYMMDD`.
-- [código] **Nenhuma rota valida o token**; **não existe endpoint de login de usuário**. As tabelas `users`, `logins`, `acessos`, `chaves`, `pergsresps`, `perguntas` e as telas `Login.tsx`/`Resgate.tsx` existem, mas `Login`/`Resgate` estão comentados em `routeList.tsx`.
-- [código] `users` → `cadastros` (`id_cadastros`); **não tem `id_empresas`** (vínculo à empresa só indireto). `logins` registra entrada/saída/minutos. `chaves` guarda identificador e hash (`psw_hash`, `min_hash`).
+- [código] **Nenhuma rota valida o token** ainda. Existe `POST /api/auth/login` (identificador + senha, bloqueio por tentativas, férias, administrador e inatividade; ver `services/acesso/login.service.ts`). As tabelas `users`, `logins`, `acessos`, `chaves`, `pergsresps`, `perguntas` e as telas `Login.tsx`/`Resgate.tsx` existem, mas `Login`/`Resgate` estão comentados em `routeList.tsx`.
+- [código] `users` → `cadastros` (`id_cadastros`); **não tem `id_empresas`** (vínculo à empresa só indireto). `logins` registra entrada/saída/minutos. `chaves` guarda identificador e hash (`psw_hash`, `pin_hash`).
 - [código] `ContextAcesso.ts` tem flags de tela (`logado`, `chvkey`, `inctable`…), tokens (`auth`, `auth_admin`) e já tem `id_emp`, `id_cli`, `id_con`, `id_for`, `id_fun`, `id_user`, `id_logo_emp`, `id_img_user`.
 - [código] Resgate hoje usa **perguntas secretas** (`pergsresps`); não há envio de e-mail/WhatsApp.
 

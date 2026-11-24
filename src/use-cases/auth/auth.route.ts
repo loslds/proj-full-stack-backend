@@ -9,4 +9,5 @@ export const authRoute = Router();
 const controller = new AuthController();
 
 authRoute.post("/master", controller.master);
-
+authRoute.post("/login", controller.login);
+authRoute.post("/logout", controller.logout);

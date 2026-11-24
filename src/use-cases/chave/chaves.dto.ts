@@ -10,10 +10,12 @@ import { ChavesEntity } from './chaves.entity';
 // ==========================================================
 export const chavesCreateSchema = z.object({
   id_users: z.number().int().nonnegative().optional(),
+  id_empresas: z.number().int().positive('Escolha a empresa'),
 
-  identificador: z.string().trim().min(2).max(60),
+  identificador: z.string().trim().min(3, 'O identificador precisa de ao menos 3 caracteres').max(60),
   psw_hash: z.string().trim().min(2).max(255),
-  min_hash: z.string().trim().min(2).max(255),
+  // PIN opcional: letras, números e símbolos (mínimo 4)
+  pin_hash: z.string().trim().min(4).max(255).optional(),
 
   ativo: z.number().int().min(0).max(1).optional(),
 

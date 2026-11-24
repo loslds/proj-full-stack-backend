@@ -37,9 +37,17 @@ export const usersService = {
           NOT NULL
           DEFAULT 0,
 
-        is_active TINYINT(1)
+        is_actived TINYINT(1)
           NOT NULL
-          DEFAULT 1,
+          DEFAULT 0,
+
+        tentativas_falhas TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        nivel_bloqueio TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        tipo_bloqueio VARCHAR(20) NOT NULL DEFAULT '',
+        bloqueado_de DATETIME NULL DEFAULT NULL,
+        bloqueado_ate DATETIME NULL DEFAULT NULL,
+        motivo_bloqueio VARCHAR(60) NOT NULL DEFAULT '',
+        ultimo_login DATETIME NULL DEFAULT NULL,
 
         arquivado TINYINT(1)
           NOT NULL
@@ -65,8 +73,8 @@ export const usersService = {
         ),
 
         
-        INDEX idx_users_is_active (
-          is_active
+        INDEX idx_users_is_actived (
+          is_actived
         ),
 
         CONSTRAINT fk_users_cadastros
