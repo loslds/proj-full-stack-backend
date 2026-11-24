@@ -37,6 +37,10 @@ Meta: registrar visitantes e visitas, atender na recepção (cadastros).
 - [ ] Recepção: descomentar e rotear as páginas de pesquisa/cadastro do módulo; **sem** Ordem de Serviço.
 - [ ] Validação de entrada em todos os POST/PATCH do MVP (zod já existe; conferir cobertura).
 
+### Pós-MVP próximo: carrossel da Home
+
+- [ ] Tabela de imagens e vídeos do carrossel, upload pelo Config e endpoint de sorteio; vídeo vertical com imagem e descrição ao lado, até 15 s por item. Decisões e perguntas em [carrossel-home.md](carrossel-home.md). _Pronto:_ a Home mostra os itens do Config em ordem aleatória.
+
 ### Transversal MVP
 
 - [ ] `.env.example` sem segredos.

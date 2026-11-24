@@ -18,6 +18,7 @@ Fonte única da documentação de backend **e** frontend. Estado verificado no c
 
 ## Outros
 
+- [carrossel-home.md](carrossel-home.md): imagens e vídeos da Home (decisões de 2026-11-24, ainda não implementado). Leia antes de criar a tabela ou o upload do carrossel.
 - [padrao-de-documentacao.md](padrao-de-documentacao.md): como escrever e manter estes docs.
 - [como-rodar.md](como-rodar.md): subir banco, backend e frontend.
 - [adr/](adr/): decisões de arquitetura. 0001 chave mestre (aceita); 0002 multi-tenant (pendente).
