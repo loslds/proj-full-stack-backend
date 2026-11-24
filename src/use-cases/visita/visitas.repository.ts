@@ -1,6 +1,7 @@
 
 
 /// C:\repository\proj-full-stack-backend\src\use-cases\visita\visitas.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -81,6 +82,7 @@ export class VisitasRepository {
   }
 
   async deleteVisitasId(visitasId: number): Promise<boolean> {
+    await assertSemDependentes('visitas', Number(visitasId));
     this.validateId(visitasId);
 
     const result = await this.repo.delete(visitasId);

@@ -1,5 +1,7 @@
  
 // C:\repository\proj-full-stack-backend\src\use-cases\pessoa\pessoas.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
+import { semLinhaZero } from '../../helpers/arquivado';
 import {
   DataSource,
   DeepPartial,
@@ -56,7 +58,7 @@ export class PessoasRepository {
     order?: FindOptionsOrder<PessoasEntity>
   ): Promise<PessoasEntity[]> {
     return this.repo.find({
-      where,
+      where: semLinhaZero(where),
       order: order ?? { id: 'ASC' }
     });
   }
@@ -125,6 +127,7 @@ export class PessoasRepository {
   }
 
   async deletePessoas(pessoasId: number): Promise<void> {
+    await assertSemDependentes('pessoas', Number(pessoasId));
     this.validateId(pessoasId);
 
     const found = await this.repo.findOne({
@@ -149,6 +152,7 @@ export class PessoasRepository {
   }): Promise<PessoasEntity[]> {
     const query = this.repo
       .createQueryBuilder('pessoas')
+      .where('pessoas.id > 0')
       .select(['pessoas.id', 'pessoas.nome', 'pessoas.sigla'])
       .orderBy('pessoas.id', 'ASC');
 
@@ -174,6 +178,7 @@ export class PessoasRepository {
   async searchNomePessoas(text?: string): Promise<PessoasEntity[]> {
     const query = this.repo
       .createQueryBuilder('pessoas')
+      .where('pessoas.id > 0')
       .select(['pessoas.id', 'pessoas.nome', 'pessoas.sigla'])
       .orderBy('pessoas.id', 'ASC')
       .limit(100);
@@ -190,6 +195,7 @@ export class PessoasRepository {
   async searchSiglaPessoas(text?: string): Promise<PessoasEntity[]> {
     const query = this.repo
       .createQueryBuilder('pessoas')
+      .where('pessoas.id > 0')
       .select(['pessoas.id', 'pessoas.nome', 'pessoas.sigla'])
       .orderBy('pessoas.id', 'ASC')
       .limit(100);

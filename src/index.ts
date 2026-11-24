@@ -14,6 +14,7 @@ import { appPort, frontendPort } from "./config/app";
 import logsRoute from "./system/logs.route";
 import { systemHealthCheck } from "./services/systemHealthCheck";
 import { ensureSystemReady } from "./services/ensuresSystemReady";
+import { garantirLinhasZero } from "./services/table/seed/linhaZero";
 
 // ==================================================
 // 1️⃣ Verifica se a porta está livre 15-05-2026
@@ -86,6 +87,16 @@ app.use(errorHandler);
     if (ensureErrors.length > 0) {
       console.warn("⚠️ Algumas etapas falharam na preparação do sistema:");
       console.table(ensureErrors);
+    }
+
+    // 🔹 Linhas id = 0 ("não definido") das tabelas-pai (idempotente)
+    try {
+      const linhasZero = await garantirLinhasZero();
+      if (linhasZero.length > 0) {
+        console.log("✅ Linhas id = 0 criadas em:", linhasZero);
+      }
+    } catch (error) {
+      console.error("⚠️ Falha ao garantir as linhas id = 0:", error);
     }
 
     // 🔹 Health check apenas informativo

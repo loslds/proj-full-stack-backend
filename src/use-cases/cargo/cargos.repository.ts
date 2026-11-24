@@ -1,5 +1,6 @@
 
 //C:\repository\proj-full-stack-backend\src\use-cases\cargo\cargos.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -114,6 +115,7 @@ export class CargosRepository {
   }
 
   async deleteCargos(cargosId: number): Promise<void> {
+    await assertSemDependentes('cargos', Number(cargosId));
     this.validateId(cargosId);
 
     const found = await this.repo.findOne({

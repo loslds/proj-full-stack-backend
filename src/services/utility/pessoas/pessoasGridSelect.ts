@@ -7,5 +7,7 @@ SELECT
   nome,
   sigla
 FROM pessoas
+WHERE id > 0
+
 ORDER BY id ASC
 `;

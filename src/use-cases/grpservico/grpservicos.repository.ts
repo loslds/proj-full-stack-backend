@@ -1,6 +1,7 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\grpservico\grpservicos.repository.ts
 
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -149,6 +150,7 @@ export class GrpServicosRepository {
   async deleteGrpServicosId(
     grpservicosId: number
   ): Promise<boolean> {
+    await assertSemDependentes('grpservicos', Number(grpservicosId));
 
     this.validateId(grpservicosId);
 

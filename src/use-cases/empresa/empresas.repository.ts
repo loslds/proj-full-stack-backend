@@ -1,4 +1,6 @@
 // C:\repository\proj-full-stack-backend\src\use-cases\empresa\empresas.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
+import { semLinhaZero } from '../../helpers/arquivado';
 import {
   DataSource,
   DeepPartial,
@@ -57,7 +59,7 @@ export class EmpresasRepository {
     orderBy: FindOptionsOrder<EmpresasEntity> = { id: 'ASC' }
   ): Promise<EmpresasEntity[]> {
     return this.repo.find({
-      where,
+      where: semLinhaZero(where),
       relations: {
         pessoas: true
       },
@@ -140,6 +142,7 @@ export class EmpresasRepository {
   }
 
   async deleteEmpresasId(empresasId: number): Promise<boolean> {
+    await assertSemDependentes('empresas', Number(empresasId));
     this.validateId(empresasId);
 
     const result = await this.repo.delete(empresasId);
@@ -203,6 +206,7 @@ export class EmpresasRepository {
   ): Promise<EmpresasEntity[]> {
     const query = this.repo
       .createQueryBuilder('empresas')
+      .where('empresas.id > 0')
       .leftJoinAndSelect('empresas.pessoas', 'pessoas')
       .orderBy('empresas.nome', 'ASC');
 
@@ -221,6 +225,7 @@ export class EmpresasRepository {
   ): Promise<EmpresasEntity[]> {
     const query = this.repo
       .createQueryBuilder('empresas')
+      .where('empresas.id > 0')
       .leftJoinAndSelect('empresas.pessoas', 'pessoas')
       .orderBy('empresas.fantasy', 'ASC');
 
@@ -242,6 +247,7 @@ export class EmpresasRepository {
   }): Promise<EmpresasEntity[]> {
     const query = this.repo
       .createQueryBuilder('empresas')
+      .where('empresas.id > 0')
       .leftJoinAndSelect('empresas.pessoas', 'pessoas')
       .orderBy('empresas.id', 'ASC');
 
@@ -287,6 +293,7 @@ export class EmpresasRepository {
   async listAllEmpresasDetails(): Promise<EmpresasEntity[]> {
     return this.repo
       .createQueryBuilder('empresas')
+      .where('empresas.id > 0')
       .leftJoinAndSelect('empresas.pessoas', 'pessoas')
       .orderBy('empresas.id', 'ASC')
       .getMany();

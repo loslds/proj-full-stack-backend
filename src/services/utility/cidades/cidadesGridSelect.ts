@@ -16,5 +16,7 @@ FROM cidades c
 LEFT JOIN estados e
   ON e.id = c.id_estados
 
+WHERE c.id > 0
+
 ORDER BY c.nome ASC
 `;

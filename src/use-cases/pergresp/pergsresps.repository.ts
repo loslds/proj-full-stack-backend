@@ -1,6 +1,7 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\pergresp\pergsresps.repository.ts
 
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -158,6 +159,7 @@ export class PergsrespsRepository {
   }
 
   async deletePergsrespsId(pergsrespsId: number): Promise<boolean> {
+    await assertSemDependentes('pergsresps', Number(pergsrespsId));
     this.validateId(pergsrespsId);
 
     const result = await this.repo.delete(pergsrespsId);

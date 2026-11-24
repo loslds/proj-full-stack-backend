@@ -1,5 +1,6 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\acao\acoes.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -147,6 +148,7 @@ export class AcoesRepository {
   }
 
   async deleteAcoes(acoesId: number): Promise<void> {
+    await assertSemDependentes('acoes', Number(acoesId));
     this.validateId(acoesId);
 
     const found = await this.repo.findOne({

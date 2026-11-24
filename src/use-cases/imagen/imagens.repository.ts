@@ -1,5 +1,6 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\imagen\imagens.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -153,6 +154,7 @@ export class ImagensRepository {
   }
 
   async deleteImagens(imagensId: number): Promise<void> {
+    await assertSemDependentes('imagens', Number(imagensId));
     this.validateId(imagensId);
 
     const found = await this.repo.findOne({ where: { id: imagensId } });

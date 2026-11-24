@@ -1,6 +1,8 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\funcionario\funcionarios.repository.ts
 
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
+import { semLinhaZero } from '../../helpers/arquivado';
 import {
   DataSource,
   DeepPartial,
@@ -64,7 +66,7 @@ export class FuncionariosRepository {
     orderBy: FindOptionsOrder<FuncionariosEntity> = { id: 'ASC' }
   ): Promise<FuncionariosEntity[]> {
     return this.repo.find({
-      where,
+      where: semLinhaZero(where),
       relations: {
         pessoas: true,
         empresas: true
@@ -150,6 +152,7 @@ export class FuncionariosRepository {
   }
 
   async deleteFuncionariosId(funcionariosId: number): Promise<boolean> {
+    await assertSemDependentes('funcionarios', Number(funcionariosId));
     this.validateId(funcionariosId);
 
     const result = await this.repo.delete(funcionariosId);
@@ -219,6 +222,7 @@ export class FuncionariosRepository {
   ): Promise<FuncionariosEntity[]> {
     const query = this.repo
       .createQueryBuilder('funcionarios')
+      .where('funcionarios.id > 0')
       .leftJoinAndSelect('funcionarios.pessoas', 'pessoas')
       .leftJoinAndSelect('funcionarios.empresas', 'empresas')
       .orderBy('funcionarios.nome', 'ASC');
@@ -238,6 +242,7 @@ export class FuncionariosRepository {
   ): Promise<FuncionariosEntity[]> {
     const query = this.repo
       .createQueryBuilder('funcionarios')
+      .where('funcionarios.id > 0')
       .leftJoinAndSelect('funcionarios.pessoas', 'pessoas')
       .leftJoinAndSelect('funcionarios.empresas', 'empresas')
       .orderBy('funcionarios.fantasy', 'ASC');
@@ -261,6 +266,7 @@ export class FuncionariosRepository {
   }): Promise<FuncionariosEntity[]> {
     const query = this.repo
       .createQueryBuilder('funcionarios')
+      .where('funcionarios.id > 0')
       .leftJoinAndSelect('funcionarios.pessoas', 'pessoas')
       .leftJoinAndSelect('funcionarios.empresas', 'empresas')
       .orderBy('funcionarios.id', 'ASC');
@@ -327,6 +333,7 @@ export class FuncionariosRepository {
   async listAllFuncionariosDetails(): Promise<FuncionariosEntity[]> {
     return this.repo
       .createQueryBuilder('funcionarios')
+      .where('funcionarios.id > 0')
       .leftJoinAndSelect('funcionarios.pessoas', 'pessoas')
       .leftJoinAndSelect('funcionarios.empresas', 'empresas')
       .orderBy('funcionarios.id', 'ASC')

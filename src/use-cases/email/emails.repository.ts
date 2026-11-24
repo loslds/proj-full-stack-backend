@@ -1,5 +1,6 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\email\emails.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -164,6 +165,7 @@ export class EmailsRepository {
   }
 
   async deleteEmailsId(emailsId: number): Promise<boolean> {
+    await assertSemDependentes('emails', Number(emailsId));
     this.validateId(emailsId);
 
     const result = await this.repo.delete(emailsId);

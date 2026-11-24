@@ -1,6 +1,8 @@
   
 // C:\repository\proj-full-stack-backend\src\use-cases\visitante\visitantes.controller.ts
 // C:\repository\proj-full-stack-backend\src\use-cases\visitante\visitantes.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
+import { semLinhaZero } from '../../helpers/arquivado';
 import {
   DataSource,
   DeepPartial,
@@ -64,7 +66,7 @@ export class VisitantesRepository {
     orderBy: FindOptionsOrder<VisitantesEntity> = { id: 'ASC' }
   ): Promise<VisitantesEntity[]> {
     return this.repo.find({
-      where,
+      where: semLinhaZero(where),
       relations: {
         pessoas: true,
         empresas: true
@@ -150,6 +152,7 @@ export class VisitantesRepository {
   }
 
   async deleteVisitantesId(visitantesId: number): Promise<boolean> {
+    await assertSemDependentes('visitantes', Number(visitantesId));
     this.validateId(visitantesId);
 
     const result = await this.repo.delete(visitantesId);
@@ -220,6 +223,7 @@ export class VisitantesRepository {
   ): Promise<VisitantesEntity[]> {
     const query = this.repo
       .createQueryBuilder('visitantes')
+      .where('visitantes.id > 0')
       .leftJoinAndSelect('visitantes.pessoas', 'pessoas')
       .leftJoinAndSelect('visitantes.empresas', 'empresas')
       .orderBy('visitantes.nome', 'ASC');
@@ -239,6 +243,7 @@ export class VisitantesRepository {
   ): Promise<VisitantesEntity[]> {
     const query = this.repo
       .createQueryBuilder('visitantes')
+      .where('visitantes.id > 0')
       .leftJoinAndSelect('visitantes.pessoas', 'pessoas')
       .leftJoinAndSelect('visitantes.empresas', 'empresas')
       .orderBy('visitantes.fantasy', 'ASC');
@@ -262,6 +267,7 @@ export class VisitantesRepository {
   }): Promise<VisitantesEntity[]> {
     const query = this.repo
       .createQueryBuilder('visitantes')
+      .where('visitantes.id > 0')
       .leftJoinAndSelect('visitantes.pessoas', 'pessoas')
       .leftJoinAndSelect('visitantes.empresas', 'empresas')
       .orderBy('visitantes.id', 'ASC');
@@ -328,6 +334,7 @@ export class VisitantesRepository {
   async listAllVisitantesDetails(): Promise<VisitantesEntity[]> {
     return this.repo
       .createQueryBuilder('visitantes')
+      .where('visitantes.id > 0')
       .leftJoinAndSelect('visitantes.pessoas', 'pessoas')
       .leftJoinAndSelect('visitantes.empresas', 'empresas')
       .orderBy('visitantes.id', 'ASC')

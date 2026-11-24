@@ -1,6 +1,8 @@
 
   
 // C:\repository\proj-full-stack-backend\src\use-cases\estado\estados.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
+import { semLinhaZero } from '../../helpers/arquivado';
 import {
   DataSource,
   DeepPartial,
@@ -57,7 +59,7 @@ export class EstadosRepository {
     order?: FindOptionsOrder<EstadosEntity>
   ): Promise<EstadosEntity[]> {
     return this.repo.find({
-      where,
+      where: semLinhaZero(where),
       order: order ?? { id: 'ASC' }
     });
   }
@@ -126,6 +128,7 @@ export class EstadosRepository {
   }
 
   async deleteEstados(estadosId: number): Promise<void> {
+    await assertSemDependentes('estados', Number(estadosId));
     this.validateId(estadosId);
 
     const found = await this.repo.findOne({
@@ -150,6 +153,7 @@ export class EstadosRepository {
   }): Promise<EstadosEntity[]> {
     const query = this.repo
       .createQueryBuilder('estados')
+      .where('estados.id > 0')
       .select(['estados.id', 'estados.nome', 'estados.prefixo'])
       .orderBy('estados.id', 'ASC');
 
@@ -176,6 +180,7 @@ export class EstadosRepository {
   async searchNomeEstados(text?: string): Promise<EstadosEntity[]> {
     const query = this.repo
       .createQueryBuilder('estados')
+      .where('estados.id > 0')
       .select(['estados.id', 'estados.nome', 'estados.prefixo'])
       .orderBy('estados.id', 'ASC')
       .limit(100);
@@ -192,6 +197,7 @@ export class EstadosRepository {
   async searchPrefixoEstados(text?: string): Promise<EstadosEntity[]> {
     const query = this.repo
       .createQueryBuilder('estados')
+      .where('estados.id > 0')
       .select(['estados.id', 'estados.nome', 'estados.prefixo'])
       .orderBy('estados.id', 'ASC')
       .limit(100);
