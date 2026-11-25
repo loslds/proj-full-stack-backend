@@ -48,3 +48,14 @@ Atenção: com `synchronize: true`, as tabelas são criadas pelas entidades ante
 - O **comprador ou locatário recebe uma chave**, que o sistema pede para fazer a instalação.
 - A confirmar: se a chave do comprador é a própria master ou outra; se ela vale uma vez, tem prazo, e quem a gera.
 - Código lido: com `chkdb` falso, a `Home` nega os módulos mesmo com a master ativa (não testado).
+
+## Entrega do sistema (dona, 2026-11-25)
+
+Vale depois de o sistema estar terminado, sem novas tabelas a instalar, e em funcionamento.
+
+1. O checkup do banco **só libera com a chave** entregue na aquisição.
+2. A chave libera apenas o **pacote das primeiras entradas**, com um **login master**.
+3. Esse pacote apresenta as páginas disponíveis para um **usuário administrativo** começar a trabalhar.
+4. O administrativo **dá senhas e níveis** aos seus usuários e os coloca para trabalhar.
+
+A confirmar: quais páginas formam o pacote; se o login master é a pessoa administrativa ou serve para criá-la; se a chave deixa de valer depois do primeiro administrativo; se é a mesma master do desenvolvimento.
