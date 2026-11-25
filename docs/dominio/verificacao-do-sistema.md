@@ -28,6 +28,14 @@ Regra da dona do produto (2026-11-25).
 
 Atenção: com `synchronize: true`, as tabelas são criadas pelas entidades antes dos services; erros no `create()` de um service ficam escondidos.
 
+## Frontend (revisado em 2026-11-25, branch nova-ui, só leitura)
+
+- Já existe: `Home.tsx` consulta `/api/system/health` e mostra o modal de checagem (`CardCheckingSystema`), além dos avisos de sistema não iniciado e inoperante.
+- `chkdb` na Home vem de `initialized`, que só vira verdadeiro por `/api/system/init`; a Home não chama essa rota.
+- Chamadas a rotas inexistentes: `/api/db/init`, `/api/db/sync-systables`, `/install/*`.
+- Com `chkdb` falso a Home nega os módulos, inclusive o Config.
+- Utilitários do Config (Checkout, Seeds etc.) só mostram o nome escolhido; não executam.
+
 ## Pronto quando
 
 - Um erro provocado em uma tabela deixa o `chkdb` dela `false`, aparece no console e na tela, e o sistema recusa o uso.
