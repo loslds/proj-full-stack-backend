@@ -27,6 +27,12 @@ Decisões da dona do produto (2026-11-24) para o conteúdo de apresentação da 
 | `ativo` | desativa sem apagar |
 | `createdBy/At`, `updatedBy/At` | padrão das tabelas |
 
+## Tabela `midias` (formato do slide)
+
+Criada em 2026-11-25: `src/use-cases/midia/`, `services/table/midias.service.ts` e `seed/midias.seed.ts`, rota `/api/midias`. Campos: `id`, `nome` (único) e auditoria. Ids fixos: `0` Não definido, `1` Vídeo, `2` Imagem, `3` Vídeo e Imagem.
+
+**Combinado, ainda não implementado:** em `slides`, `id_midias` substitui o campo `tipo`; os arquivos passam a se chamar pelo conteúdo (proposta: `arquivo_video`, `url_video`, `arquivo_imagem`, `url_imagem`). A dona vai desenhar `slides_rascunho` no Workbench para conferência.
+
 ## Estado
 
 Feito: tabela, CRUD e pesquisa (`GET /api/slides/search?id_empresas=&tipo=&ativo=&nome=`). **Falta:** upload pelo Config, endpoint de sorteio, pasta de arquivos, e o frontend ler daqui.

@@ -10,6 +10,7 @@ import { imagensService } from "./imagens.service";
 
 import { empresasService } from "./empresas.service";
 import { arquivadosService } from "./arquivados.service";
+import { midiasService } from "./midias.service";
 import { slidesService } from "./slides.service";
 import { visitantesService } from "./visitantes.service";
 import { visitasService } from "./visitas.service";
@@ -53,6 +54,7 @@ export const tableServicesRegistry: Partial<
 
   empresas: empresasService,
   arquivados: arquivadosService,
+  midias: midiasService,
   slides: slidesService,
   visitantes: visitantesService,
   visitas: visitasService,

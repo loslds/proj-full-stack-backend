@@ -10,6 +10,7 @@ export const systemTables = [
   'pessoas',
   'empresas',
   'arquivados',
+  'midias',
   'slides',
   'visitantes',
   'visitas',
@@ -46,6 +47,7 @@ export const systemTables = [
 export const tablesWithDefaults = [
   'systables',
   'pessoas',
+  'midias',
   'estados',
   'cidades',
   //**'imagens', ( seed especifico, não generico) */
