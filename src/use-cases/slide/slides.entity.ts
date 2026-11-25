@@ -30,7 +30,8 @@ export class SlidesEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false
+    nullable: false,
+    default: 0
   })
   id_empresas: number;
 
@@ -46,7 +47,8 @@ export class SlidesEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false
+    nullable: false,
+    default: 0
   })
   id_midias: number;
 

@@ -17,8 +17,8 @@ Decisões da dona do produto (2026-11-24) para o conteúdo de apresentação da 
 | Campo | Uso |
 | --- | --- |
 | `id` | chave |
-| `id_empresas` | empresa dona do slide; obrigatória, FK `empresas` (a linha 0 é recusada pela API) |
-| `id_midias` | formato; obrigatório, FK `midias`: 1 vídeo, 2 imagem, 3 vídeo e imagem |
+| `id_empresas` | empresa dona do slide; obrigatória, padrão 0, FK `empresas` (a linha 0 é recusada pela API) |
+| `id_midias` | formato; obrigatório, padrão 0 (sem linha 0 em `midias`, o banco recusa), FK `midias`: 1 vídeo, 2 imagem, 3 vídeo e imagem |
 | `nome` | identifica o slide no Config |
 | `arquivo_video`, `url_video` | vídeo; exigido nas mídias 1 e 3, recusado na 2 |
 | `arquivo_imagem`, `url_imagem` | imagem; exigida nas mídias 2 e 3, recusada na 1 |

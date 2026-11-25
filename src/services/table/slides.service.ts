@@ -33,9 +33,9 @@ export const slidesService = {
       CREATE TABLE IF NOT EXISTS ${this.tableName} (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
 
-        id_empresas INT UNSIGNED NOT NULL,
+        id_empresas INT UNSIGNED NOT NULL DEFAULT 0,
 
-        id_midias INT UNSIGNED NOT NULL,
+        id_midias INT UNSIGNED NOT NULL DEFAULT 0,
 
         nome VARCHAR(80)
           NOT NULL
