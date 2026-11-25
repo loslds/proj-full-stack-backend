@@ -102,3 +102,4 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-11-25 (entrega do sistema) | Lindsay + Claude | Regra da dona sobre chave de aquisição, pacote inicial com login master e administrativo que distribui senhas e níveis, em `dominio/verificacao-do-sistema.md`. Nada implementado. | Definir as páginas do pacote e o ciclo da chave. |
 | 2026-11-25 (chave e acessos) | Lindsay + Claude | Chave só do administrador; demais usam os módulos do seu setor com 5 acessos (ver `dominio/verificacao-do-sistema.md`). | Confirmar se são os 5 níveis de `acoes` e a relação com `cargos`. |
 | 2026-11-25 (níveis confirmados) | Lindsay + Claude | Usuários sem limite; 5 níveis de acesso distintos. | Relação cargo x nível; Config só do administrador. |
+| 2026-11-25 (vários módulos por usuário) | Lindsay + Claude | Um usuário pode ter vários módulos conforme a capacidade no setor; `acessos.permissoes` já comporta. | Config só do administrador? |

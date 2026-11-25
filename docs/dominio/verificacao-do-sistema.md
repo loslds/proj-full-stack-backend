@@ -65,4 +65,5 @@ A confirmar: quais páginas formam o pacote; se o login master é a pessoa admin
 - A chave é **somente do administrador**, responsável por ver se há algo errado, para mudar ou gerir.
 - Os demais usam o acesso aos **módulos de trabalho**, cada um no seu departamento (setor), com **5 acessos de uso**.
 - Confirmado: **não há limite de usuários**; os 5 acessos são **5 níveis distintos** (tabela `acoes`: 1 visualização; 2 + listagem; 3 + inclusão; 4 + alteração; 5 + exclusão).
-- A confirmar: se o cargo (5 `cargos`) define o nível; se o Config é só do administrador.
+- Confirmado: um usuário pode ter acesso a **diversos** módulos (de 1 a vários), conforme a sua capacidade no setor. O código já comporta: `acessos` tem uma linha por usuário e a lista `permissoes` (`modulo`, `cargo`, `acao`, `cor`, `nivel`).
+- A confirmar: se o Config é só do administrador.
