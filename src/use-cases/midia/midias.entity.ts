@@ -1,7 +1,7 @@
 // C:\repository\proj-full-stack-backend\src\use-cases\midia\midias.entity.ts
 //
 // MIDIAS: formato de um slide do carrossel (1 = Vídeo, 2 = Imagem,
-// 3 = Vídeo e Imagem). A linha id = 0 é "Não definido".
+// 3 = Vídeo e Imagem). Não há linha id = 0.
 // Ver docs/carrossel-home.md.
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 

@@ -21,7 +21,6 @@ const NAO_DEFINIDO = 'Não definido';
 /** [tabela, colunas, valores] na ordem das dependências. */
 const LINHAS_ZERO: ReadonlyArray<readonly [string, string, string]> = [
   ['pessoas', 'id, nome, sigla', `0, '${NAO_DEFINIDO}', 'ND'`],
-  ['midias', 'id, nome', `0, '${NAO_DEFINIDO}'`],
   ['estados', 'id, nome, prefixo', `0, '${NAO_DEFINIDO}', 'ND'`],
   ['cidades', 'id, nome, id_estados', `0, '${NAO_DEFINIDO}', 0`],
   ['imagens', 'id, nome, tipo, svg', `0, '${NAO_DEFINIDO}', 'nd', ''`],

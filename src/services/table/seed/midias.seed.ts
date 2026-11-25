@@ -1,7 +1,7 @@
 // C:\repository\proj-full-stack-backend\src\services\table\seed\midias.seed.ts
 //
 // Os ids são fixos: o sistema decide o que mostrar na tela por eles.
-// A linha id = 0 ("Não definido") vem de linhaZero.ts.
+// Não há linha id = 0: todo slide precisa de uma mídia definida.
 type MidiasSeedType = {
   id: number;
   nome: string;
