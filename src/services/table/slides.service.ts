@@ -29,40 +29,35 @@ export const slidesService = {
 
     await AppDataSource.query('SELECT DATABASE() AS db');
 
-    // id_empresas sem FK de propósito (por enquanto): as tabelas-pai ainda
-    // não têm a linha id = 0, e o default é 0.
     await AppDataSource.query(`
       CREATE TABLE IF NOT EXISTS ${this.tableName} (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
 
-        id_empresas INT UNSIGNED NOT NULL DEFAULT 0,
+        id_empresas INT UNSIGNED NOT NULL,
 
-        tipo VARCHAR(10)
-          NOT NULL
-          DEFAULT 'imagem'
-          COLLATE utf8mb4_general_ci,
+        id_midias INT UNSIGNED NOT NULL,
 
         nome VARCHAR(80)
           NOT NULL
           DEFAULT ''
           COLLATE utf8mb4_general_ci,
 
-        arquivo VARCHAR(255)
+        arquivo_video VARCHAR(255)
           NOT NULL
           DEFAULT ''
           COLLATE utf8mb4_general_ci,
 
-        public_url VARCHAR(255)
+        url_video VARCHAR(255)
           NOT NULL
           DEFAULT ''
           COLLATE utf8mb4_general_ci,
 
-        arquivo_apoio VARCHAR(255)
+        arquivo_imagem VARCHAR(255)
           NOT NULL
           DEFAULT ''
           COLLATE utf8mb4_general_ci,
 
-        public_url_apoio VARCHAR(255)
+        url_imagem VARCHAR(255)
           NOT NULL
           DEFAULT ''
           COLLATE utf8mb4_general_ci,
@@ -92,7 +87,20 @@ export const slidesService = {
           ON UPDATE CURRENT_TIMESTAMP,
 
         INDEX idx_slides_id_empresas (id_empresas),
-        INDEX idx_slides_ativo (ativo)
+        INDEX idx_slides_id_midias (id_midias),
+        INDEX idx_slides_ativo (ativo),
+
+        CONSTRAINT fk_slides_empresas
+          FOREIGN KEY (id_empresas)
+          REFERENCES empresas(id)
+          ON DELETE RESTRICT
+          ON UPDATE CASCADE,
+
+        CONSTRAINT fk_slides_midias
+          FOREIGN KEY (id_midias)
+          REFERENCES midias(id)
+          ON DELETE RESTRICT
+          ON UPDATE CASCADE
       )
     `);
   },

@@ -14,9 +14,7 @@ import { AppDataSource } from '../../config/db';
 import { HttpException } from '../../exceptions/HttpException';
 
 /** [tabela referenciada] -> [[tabela que usa, coluna]] sem FK no banco. */
-const VINCULOS_SEM_FK: Record<string, ReadonlyArray<readonly [string, string]>> = {
-  empresas: [['slides', 'id_empresas']]
-};
+const VINCULOS_SEM_FK: Record<string, ReadonlyArray<readonly [string, string]>> = {};
 
 const PAPEIS_DO_CADASTRO = [
   'id_visitantes',

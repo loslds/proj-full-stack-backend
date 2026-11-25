@@ -7,11 +7,17 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
   Index
 } from 'typeorm';
 
+import { EmpresasEntity } from '../empresa/empresas.entity';
+import { MidiasEntity } from '../midia/midias.entity';
+
 @Entity('slides')
 @Index('idx_slides_id_empresas', ['id_empresas'])
+@Index('idx_slides_id_midias', ['id_midias'])
 @Index('idx_slides_ativo', ['ativo'])
 export class SlidesEntity {
   @PrimaryGeneratedColumn({
@@ -20,26 +26,37 @@ export class SlidesEntity {
   })
   id: number;
 
-  // Sem FK de propósito (por enquanto): as tabelas-pai ainda não têm a linha
-  // id = 0 ("não definido"); com FK e default 0 o insert falharia.
-  // Revisar quando as linhas id = 0 existirem.
+  // Empresa dona do slide (obrigatória).
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: false
   })
   id_empresas: number;
 
-  // 'imagem' ou 'video'
-  @Column({
-    type: 'varchar',
-    length: 10,
+  @ManyToOne(() => EmpresasEntity, {
     nullable: false,
-    default: 'imagem',
-    collation: 'utf8mb4_general_ci'
+    onDelete: 'RESTRICT',
+    onUpdate: 'CASCADE'
   })
-  tipo: string;
+  @JoinColumn({ name: 'id_empresas', foreignKeyConstraintName: 'fk_slides_empresas' })
+  empresas: EmpresasEntity;
+
+  // Formato: 1 = Vídeo, 2 = Imagem, 3 = Vídeo e Imagem (tabela midias).
+  @Column({
+    type: 'int',
+    unsigned: true,
+    nullable: false
+  })
+  id_midias: number;
+
+  @ManyToOne(() => MidiasEntity, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+    onUpdate: 'CASCADE'
+  })
+  @JoinColumn({ name: 'id_midias', foreignKeyConstraintName: 'fk_slides_midias' })
+  midias: MidiasEntity;
 
   // Nome para identificar o slide no Config.
   @Column({
@@ -51,7 +68,7 @@ export class SlidesEntity {
   })
   nome: string;
 
-  // Arquivo principal (a imagem, ou o vídeo vertical) e o endereço servido.
+  // Vídeo vertical e o endereço servido.
   @Column({
     type: 'varchar',
     length: 255,
@@ -59,7 +76,7 @@ export class SlidesEntity {
     default: '',
     collation: 'utf8mb4_general_ci'
   })
-  arquivo: string;
+  arquivo_video: string;
 
   @Column({
     type: 'varchar',
@@ -68,9 +85,9 @@ export class SlidesEntity {
     default: '',
     collation: 'utf8mb4_general_ci'
   })
-  public_url: string;
+  url_video: string;
 
-  // Imagem que fica AO LADO do vídeo vertical (opcional).
+  // Imagem e o endereço servido.
   @Column({
     type: 'varchar',
     length: 255,
@@ -78,7 +95,7 @@ export class SlidesEntity {
     default: '',
     collation: 'utf8mb4_general_ci'
   })
-  arquivo_apoio: string;
+  arquivo_imagem: string;
 
   @Column({
     type: 'varchar',
@@ -87,7 +104,7 @@ export class SlidesEntity {
     default: '',
     collation: 'utf8mb4_general_ci'
   })
-  public_url_apoio: string;
+  url_imagem: string;
 
   // Descrição do objeto, mostrada ao lado.
   @Column({
@@ -135,7 +152,7 @@ export class SlidesEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: true,
+    nullable: false,
     default: 0
   })
   updatedBy: number;

@@ -10,9 +10,10 @@ export const SLIDE_DURACAO_MAX_S = 15;
 // CREATE
 // ==========================================================
 export const slidesCreateSchema = z.object({
-  id_empresas: z.number().int().nonnegative().optional(),
+  id_empresas: z.number().int().positive('informe a empresa'),
 
-  tipo: z.enum(['imagem', 'video']).default('imagem'),
+  // 1 = Vídeo, 2 = Imagem, 3 = Vídeo e Imagem
+  id_midias: z.number().int().min(1).max(3),
 
   nome: z
     .string()
@@ -20,28 +21,28 @@ export const slidesCreateSchema = z.object({
     .max(80, 'nome deve ter no máximo 80 caracteres')
     .optional(),
 
-  arquivo: z
+  arquivo_video: z
     .string()
     .trim()
-    .min(1, 'arquivo é obrigatório')
-    .max(255, 'arquivo deve ter no máximo 255 caracteres'),
-
-  public_url: z
-    .string()
-    .trim()
-    .max(255, 'public_url deve ter no máximo 255 caracteres')
+    .max(255, 'arquivo_video deve ter no máximo 255 caracteres')
     .optional(),
 
-  arquivo_apoio: z
+  url_video: z
     .string()
     .trim()
-    .max(255, 'arquivo_apoio deve ter no máximo 255 caracteres')
+    .max(255, 'url_video deve ter no máximo 255 caracteres')
     .optional(),
 
-  public_url_apoio: z
+  arquivo_imagem: z
     .string()
     .trim()
-    .max(255, 'public_url_apoio deve ter no máximo 255 caracteres')
+    .max(255, 'arquivo_imagem deve ter no máximo 255 caracteres')
+    .optional(),
+
+  url_imagem: z
+    .string()
+    .trim()
+    .max(255, 'url_imagem deve ter no máximo 255 caracteres')
     .optional(),
 
   descricao: z

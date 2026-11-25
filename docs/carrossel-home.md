@@ -12,16 +12,16 @@ Decisões da dona do produto (2026-11-24) para o conteúdo de apresentação da 
 6. **Upload pelo Config**, por empresa (`id_empresas`), com nome de arquivo no padrão `img_def_carrocel`.
 7. **Sorteio no backend:** ao entrar no sistema, o backend devolve uma lista embaralhada de itens ativos; o frontend gira entre eles.
 
-## Campos (implementados em 2026-11-24)
+## Campos de `slides` (revistos em 2026-11-25)
 
 | Campo | Uso |
 | --- | --- |
 | `id` | chave |
-| `id_empresas` | dona do item (`0` = padrão do sistema). Sem FK por enquanto: as tabelas-pai ainda não têm a linha `id = 0` |
-| `tipo` | `imagem` ou `video` |
+| `id_empresas` | empresa dona do slide; obrigatória, FK `empresas` (a linha 0 é recusada pela API) |
+| `id_midias` | formato; obrigatório, FK `midias`: 1 vídeo, 2 imagem, 3 vídeo e imagem |
 | `nome` | identifica o slide no Config |
-| `arquivo`, `public_url` | arquivo principal (imagem, ou vídeo) |
-| `arquivo_apoio`, `public_url_apoio` | imagem que fica ao lado do vídeo (opcional) |
+| `arquivo_video`, `url_video` | vídeo; exigido nas mídias 1 e 3, recusado na 2 |
+| `arquivo_imagem`, `url_imagem` | imagem; exigida nas mídias 2 e 3, recusada na 1 |
 | `descricao` | texto sobre o objeto |
 | `duracao_s` | tempo de exibição, 1 a 15 (validado no DTO; padrão 15) |
 | `ativo` | desativa sem apagar |
@@ -31,11 +31,11 @@ Decisões da dona do produto (2026-11-24) para o conteúdo de apresentação da 
 
 Criada em 2026-11-25: `src/use-cases/midia/`, `services/table/midias.service.ts` e `seed/midias.seed.ts`, rota `/api/midias`. Campos: `id`, `nome` (único) e auditoria. Ids fixos: `1` Vídeo, `2` Imagem, `3` Vídeo e Imagem. Sem linha `0` (decisão da dona, 2026-11-25).
 
-**Combinado, ainda não implementado:** em `slides`, `id_midias` substitui o campo `tipo`; os arquivos passam a se chamar pelo conteúdo (proposta: `arquivo_video`, `url_video`, `arquivo_imagem`, `url_imagem`). A dona vai desenhar `slides_rascunho` no Workbench para conferência.
+Em `slides`, `id_midias` define o formato (implementado em 2026-11-25).
 
 ## Estado
 
-Feito: tabela, CRUD e pesquisa (`GET /api/slides/search?id_empresas=&tipo=&ativo=&nome=`). **Falta:** upload pelo Config, endpoint de sorteio, pasta de arquivos, e o frontend ler daqui.
+Feito: tabela, CRUD e pesquisa (`GET /api/slides/search?id_empresas=&id_midias=&ativo=&nome=`). **Falta:** upload pelo Config, endpoint de sorteio, pasta de arquivos, e o frontend ler daqui.
 
 ## Perguntas em aberto
 

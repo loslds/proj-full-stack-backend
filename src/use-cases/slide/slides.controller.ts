@@ -126,13 +126,13 @@ export class SlidesController {
   /** GET → Pesquisa combinada */
   async searchSlidesAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id, id_empresas, tipo, ativo, nome } = req.query;
+      const { id, id_empresas, id_midias, ativo, nome } = req.query;
 
       const slides = await this.slidesRepository.searchSlides({
         id: id !== undefined ? Number(id) : undefined,
         id_empresas:
           id_empresas !== undefined ? Number(id_empresas) : undefined,
-        tipo: tipo !== undefined ? String(tipo) : undefined,
+        id_midias: id_midias !== undefined ? Number(id_midias) : undefined,
         ativo: ativo !== undefined ? Number(ativo) : undefined,
         nome: nome !== undefined ? String(nome) : undefined
       });
