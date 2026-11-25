@@ -1,0 +1,32 @@
+# Verificação do sistema na inicialização
+
+Regra da dona do produto (2026-11-25).
+
+## Regra
+
+1. Ao iniciar, o sistema percorre a **lista de tabelas necessárias** (`services/table/tables.ts`) e verifica cada uma e seus registros.
+2. Tabela **com seed e sem registro**: o sistema insere o seed. As demais **ficam vazias**.
+3. Grava em **`systables`** todas as tabelas e a **quantidade de registros** de cada uma.
+4. **`chkdb`** de cada tabela: `false` se houve erro, `true` se está tudo correto.
+5. Ao terminar o checkup, mostra o resultado no **console do backend**.
+6. Ao abrir o **frontend**, mostra o que ocorreu, com os detalhes.
+7. **O sistema só é liberado se passar no checkup.** Com qualquer erro, ele não funciona até ser consertado: a tabela, a entrada de registros ou a programação de criação e inserção.
+
+## Estado no código (lido em 2026-11-25)
+
+| Item | Situação |
+| --- | --- |
+| 1 | ✅ `ensureSystemReady` e `checkTables` |
+| 2 | ⚠️ seed só quando a tabela está vazia (`imagens` roda sempre); `linhaZero.ts` insere a linha `id = 0` em tabelas que ficariam vazias |
+| 3 | ✅ `systablesService.sync` grava nome e quantidade |
+| 4 | ❌ `chkdb` indica só se a tabela existe; erros de criação ou seed não o afetam |
+| 5 | ⚠️ o console lista as contagens e as etapas com erro; não há resumo final de aprovado ou reprovado |
+| 6 | ⚠️ `Home.tsx` consulta `/api/system/health` e usa `initialized`; falta o relatório (`HomeNova` não verificado) |
+| 7 | ❌ o servidor sobe mesmo com erros ("Health check apenas informativo"); nenhuma rota é bloqueada |
+
+Atenção: com `synchronize: true`, as tabelas são criadas pelas entidades antes dos services; erros no `create()` de um service ficam escondidos.
+
+## Pronto quando
+
+- Um erro provocado em uma tabela deixa o `chkdb` dela `false`, aparece no console e na tela, e o sistema recusa o uso.
+- Corrigido o erro, a nova checagem libera o sistema.
