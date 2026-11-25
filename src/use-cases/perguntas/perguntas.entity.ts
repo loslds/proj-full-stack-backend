@@ -1,6 +1,11 @@
 
 //C:\repository\proj-full-stack-backend\src\use-cases\pergunta\perguntas.entity.ts
-import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+  Unique
+} from 'typeorm';
 
 @Entity('perguntas')
 @Unique(['nome'])
@@ -30,6 +35,7 @@ export class PerguntasEntity {
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
@@ -37,17 +43,17 @@ export class PerguntasEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: true,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP',
     onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 

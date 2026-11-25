@@ -73,20 +73,13 @@ export const cadastrosService = {
           NOT NULL
           DEFAULT 0,
 
-        createdBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        updatedBy INT UNSIGNED NULL,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         INDEX idx_cadastros_id_empresas (id_empresas),
         INDEX idx_cadastros_id_visitantes (id_visitantes),
@@ -101,38 +94,32 @@ export const cadastrosService = {
         CONSTRAINT fk_cadastros_empresas
           FOREIGN KEY (id_empresas)
           REFERENCES empresas(id)
-          ON DELETE RESTRICT
-          ON UPDATE CASCADE,
+          ON DELETE RESTRICT,
 
         CONSTRAINT fk_cadastros_visitantes
           FOREIGN KEY (id_visitantes)
           REFERENCES visitantes(id)
-          ON DELETE RESTRICT
-          ON UPDATE CASCADE,
+          ON DELETE RESTRICT,
 
         CONSTRAINT fk_cadastros_consumidores
           FOREIGN KEY (id_consumidores)
           REFERENCES consumidores(id)
-          ON DELETE RESTRICT
-          ON UPDATE CASCADE,
+          ON DELETE RESTRICT,
 
         CONSTRAINT fk_cadastros_clientes
           FOREIGN KEY (id_clientes)
           REFERENCES clientes(id)
-          ON DELETE RESTRICT
-          ON UPDATE CASCADE,
+          ON DELETE RESTRICT,
 
         CONSTRAINT fk_cadastros_fornecedores
           FOREIGN KEY (id_fornecedores)
           REFERENCES fornecedores(id)
-          ON DELETE RESTRICT
-          ON UPDATE CASCADE,
+          ON DELETE RESTRICT,
 
         CONSTRAINT fk_cadastros_funcionarios
           FOREIGN KEY (id_funcionarios)
           REFERENCES funcionarios(id)
-          ON DELETE RESTRICT
-          ON UPDATE CASCADE,
+          ON DELETE RESTRICT,
 
         CONSTRAINT fk_cadastros_cidades
           FOREIGN KEY (id_cidades)

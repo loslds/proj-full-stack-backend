@@ -2,11 +2,9 @@
 // C:\repository\proj-full-stack-backend\src\use-cases\imagen\imagens.entity.ts
 import {
   Column,
-  CreateDateColumn,
   Entity,
   PrimaryGeneratedColumn,
-  Unique,
-  UpdateDateColumn
+  Unique
 } from 'typeorm';
 @Entity('imagens')
 @Unique(['nome'])
@@ -73,21 +71,27 @@ export class ImagensEntity {
   })
   createdBy: number;
 
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }

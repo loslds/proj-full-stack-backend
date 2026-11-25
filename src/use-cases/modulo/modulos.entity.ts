@@ -4,8 +4,6 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   Unique
 } from 'typeorm';
 
@@ -52,8 +50,11 @@ export class ModulosEntity {
   /**
    * Data de criação
    */
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
@@ -63,17 +64,20 @@ export class ModulosEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
   /**
    * Data da última atualização
    */
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 

@@ -19,7 +19,7 @@ export const empresasCreateSchema = z.object({
     .min(2, 'Fantasy deve ter ao menos 2 caracteres')
     .max(60, 'Fantasy deve ter no máximo 60 caracteres'),
   
-  formhelpemp: z.preprocess(
+  formhlpemp: z.preprocess(
     (valor) => {
       if (typeof valor !== 'string') {
         return valor;

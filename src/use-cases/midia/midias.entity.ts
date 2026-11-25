@@ -3,7 +3,12 @@
 // MIDIAS: formato de um slide do carrossel (1 = Vídeo, 2 = Imagem,
 // 3 = Vídeo e Imagem). Não há linha id = 0.
 // Ver docs/carrossel-home.md.
-import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+  Unique
+} from 'typeorm';
 
 @Entity('midias')
 @Unique('uk_midias_nome', ['nome'])
@@ -33,6 +38,7 @@ export class MidiasEntity {
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
@@ -40,16 +46,16 @@ export class MidiasEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP',
     onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }

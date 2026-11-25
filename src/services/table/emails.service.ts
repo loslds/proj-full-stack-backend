@@ -45,20 +45,13 @@ export const emailsService = {
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
 
-        createdBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        updatedBy INT UNSIGNED NULL,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         UNIQUE KEY uk_emails_email (email),
         INDEX idx_emails_email (email),

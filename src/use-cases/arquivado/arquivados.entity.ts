@@ -97,6 +97,7 @@ export class ArquivadosEntity {
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
@@ -104,16 +105,16 @@ export class ArquivadosEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: true,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP',
     onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }

@@ -52,20 +52,13 @@ export const chavesService = {
           NOT NULL
           DEFAULT 1,
 
-        createdBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        updatedBy INT UNSIGNED NULL,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         UNIQUE KEY uk_chaves_identificador_users (identificador, id_users),
         UNIQUE KEY uk_chaves_empresa_identificador (id_empresas, identificador),

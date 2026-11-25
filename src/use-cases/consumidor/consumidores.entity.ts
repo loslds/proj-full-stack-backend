@@ -5,8 +5,6 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
@@ -58,15 +56,35 @@ export class ConsumidoresEntity {
   @Column({ type: 'tinyint', width: 1, nullable: false, default: 0 })
   arquivado: number;
 
-  @Column({ type: 'int', unsigned: true, default: 0 })
+  @Column({
+    type: 'int',
+    unsigned: true,
+    nullable: false,
+    default: 0
+  })
   createdBy: number;
 
-  @CreateDateColumn({ type: 'datetime' })
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
+  })
   createdAt: Date;
 
-  @Column({ type: 'int', unsigned: true, default: 0 })
-  updatedBy: number;
+  @Column({
+    type: 'int',
+    unsigned: true,
+    nullable: true
+  })
+  updatedBy?: number;
 
-  @UpdateDateColumn({ type: 'datetime' })
-  updatedAt: Date;
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
+  })
+  updatedAt?: Date;
 }
