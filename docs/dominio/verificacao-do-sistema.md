@@ -59,3 +59,9 @@ Vale depois de o sistema estar terminado, sem novas tabelas a instalar, e em fun
 4. O administrativo **dá senhas e níveis** aos seus usuários e os coloca para trabalhar.
 
 A confirmar: quais páginas formam o pacote; se o login master é a pessoa administrativa ou serve para criá-la; se a chave deixa de valer depois do primeiro administrativo; se é a mesma master do desenvolvimento.
+
+## Quem usa a chave e os acessos (dona, 2026-11-25)
+
+- A chave é **somente do administrador**, responsável por ver se há algo errado, para mudar ou gerir.
+- Os demais usam o acesso aos **módulos de trabalho**, cada um no seu departamento (setor), com **5 acessos de uso**.
+- Leitura a confirmar: os 5 acessos são os 5 níveis de `acoes` (1 visualização; 2 + listagem; 3 + inclusão; 4 + alteração; 5 + exclusão), e não um limite de 5 pessoas por setor. O código tem também 5 `cargos` (Junior, Pleno, Senior, Supervisor, Administrador) e 8 `modulos`.
