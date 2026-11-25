@@ -12,6 +12,8 @@ Regra da dona do produto (2026-11-25).
 6. Ao abrir o **frontend**, mostra o que ocorreu, com os detalhes.
 7. **O sistema só é liberado se passar no checkup.** Com qualquer erro, ele não funciona até ser consertado: a tabela, a entrada de registros ou a programação de criação e inserção.
 
+**Complemento (2026-11-25):** o projeto está em desenvolvimento, e é pelo **Config** que se vê no sistema o que deu errado. Com erro no checkup, o Config continua acessível, com o relatório; o restante do sistema é que fica bloqueado (leitura desta regra a confirmar com a dona).
+
 ## Estado no código (lido em 2026-11-25)
 
 | Item | Situação |
