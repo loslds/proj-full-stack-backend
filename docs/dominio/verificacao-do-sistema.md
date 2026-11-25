@@ -40,3 +40,11 @@ Atenção: com `synchronize: true`, as tabelas são criadas pelas entidades ante
 
 - Um erro provocado em uma tabela deixa o `chkdb` dela `false`, aparece no console e na tela, e o sistema recusa o uso.
 - Corrigido o erro, a nova checagem libera o sistema.
+
+## Liberação da entrada (dona, 2026-11-25)
+
+- O sistema **não libera a entrada enquanto faltarem os dados obrigatórios**, mesmo com o checkup do banco aprovado: primeiro a **empresa**, depois o **funcionário**, depois o **usuário**. Nesse estado, a negação é esperada.
+- Para fazer essa instalação existe a **chave master**: com ela se acessa o **Config** e se cria a empresa.
+- O **comprador ou locatário recebe uma chave**, que o sistema pede para fazer a instalação.
+- A confirmar: se a chave do comprador é a própria master ou outra; se ela vale uma vez, tem prazo, e quem a gera.
+- Código lido: com `chkdb` falso, a `Home` nega os módulos mesmo com a master ativa (não testado).
