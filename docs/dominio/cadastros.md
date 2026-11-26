@@ -6,7 +6,7 @@ Ordem de implementação decidida pelo dono: **primeiro o cadastramento, depois 
 
 ## Papéis de pessoa
 
-- **Consumidor** ✔: pede orçamento e, depois, serviço; no futuro consulta o serviço prestado. Cadastro mínimo: **nome e telefone**. Não tem tipo de pessoa (PF/PJ) nem documento ao ser criado.
+- **Consumidor** ✔: pede orçamento e, depois, serviço; no futuro consulta o serviço prestado. Cadastro mínimo: **nome e telefone**. Não tem tipo de pessoa (PF/PJ) nem documento ao ser criado. Reconfirmado em 2026-11-26 (substitui "nome e CPF" de 2026-11-24): a empresa precisa do telefone para tirar dúvidas, pedir aprovação e avisar que o serviço está pronto para retirada.
 - **Cliente** ✔: volta várias vezes. Vira Cliente quem aceita e preenche o cadastro de cliente (endereço, documento CPF ou CNPJ, e-mail…).
 - **Fornecedor** ✔: fornece material e/ou presta serviço à empresa. Mesmos requisitos de cadastro do Cliente.
 - **Funcionário** ✔: trabalha na empresa; pode ou não ter acesso ao sistema.
@@ -15,12 +15,25 @@ Ordem de implementação decidida pelo dono: **primeiro o cadastramento, depois 
 
 Um usuário, cliente, fornecedor ou consumidor pertence **a uma só empresa** (FK) ✔.
 
+## Empresa como filtro ✔ (2026-11-26)
+
+- Podem ser cadastradas quantas empresas se quiser, todas no **mesmo banco**.
+- A execução do sistema é **filtrada pela empresa** (`id_empresas`), em cascata nas tabelas ligadas.
+- `fones`, `docs`, `emails` e `users` ligam-se a `cadastros` (`id_cadastros`), e o cadastro pertence a uma empresa (ex.: `id_empresas` = 1 ou 21).
+- A mesma pessoa pode ser usuária em uma empresa e/ou em outra.
+- O cadastro **sem nenhum papel** é o da própria empresa (endereço e contatos), usado na impressão de OS, faturas e contas-correntes na Administração (fase futura).
+- O `cadastros` **fica sempre ativo**, para servir de filtro; **quem manda é a entidade superior**.
+- Bloqueio: grava-se **só na tabela da entidade bloqueada**, sem copiar para os dependentes; para saber se há bloqueio, pesquisa-se o id dela. [código] `empresas` ainda não tem campo de bloqueio. Decidido em 2026-11-26: bloqueio começa por `empresas` (a criar) e `users` (já existe); bloqueio nos papéis só quando houver necessidade. Bloquear a empresa impede que qualquer cadastro dela opere, sem afetar as outras.
+- O `cadastros` **nunca é excluído** ✔ (2026-11-26): excluir um papel é arquivar na tabela dele. A pesquisa (ex.: por telefone) encontra o cadastro e mostra **mensagem dizendo se está ativo ou não**.
+- [código] `GET /api/cadastros/localizar?id_empresas=&fone=&nome=&doc=` filtra a empresa e devolve `situacao` (ativo, bloqueado, arquivado) e `mensagem`.
+- [código] (2026-11-26) Regras em `services/cadastro/regrasCadastro.ts`: empresa obrigatória e fixa; um cadastro sem papel por empresa; Cliente, Fornecedor e Funcionário combinam; Consumidor e Visitante ficam sozinhos (papel arquivado não conta; Visitante sozinho é escolha técnica `?`). Na exclusão o ponteiro do papel fica no cadastro; só a transferência o troca. `empresas.bloqueado` barra o login.
+
 ## Combinações de papéis ✔
 
-- **Cliente, Fornecedor e Usuário combinam livremente**, em qualquer ordem e em qualquer combinação (os três ao mesmo tempo, ou dois quaisquer) ✔ (confirmado em 2026-11-18). Funcionário também pode ser Fornecedor e Cliente.
+- **Cliente, Fornecedor e Usuário combinam livremente**, em qualquer ordem e em qualquer combinação (os três ao mesmo tempo, ou dois quaisquer) ✔ (confirmado em 2026-11-18 e reconfirmado em 2026-11-26, o que substitui a nota de 2026-11-24 "um papel por vez"). Funcionário também pode ser Fornecedor e Cliente.
 - **Consumidor** é **estágio**: não coexiste com outro papel. Só pode virar **Cliente ou Fornecedor** e, **depois disso**, acumular outros papéis. **Nunca volta a ser Consumidor** (o registro de consumidor fica arquivado).
 - Mecanismo: **um único registro em `cadastros`** com várias colunas de papel preenchidas (`id_clientes` e `id_fornecedores` ao mesmo tempo). Mesmos dados; na Administração, uma **conta corrente por papel** ([administracao-e-config.md](administracao-e-config.md)).
-- [código] `utils/resolveCadastroOrigem.ts` devolve só **uma** origem (primeira FK > 0). Precisa listar todas.
+- [código] `services/utility/cadastros/resolveCadastrosOrigem.ts` mostra só **um** papel por cadastro nos grids; falta listar todos.
 
 ## Nota fiscal para Consumidor ✔
 
@@ -64,11 +77,11 @@ O que vem depois do contato (por exemplo, o primeiro usuário) o dono deixou **e
 
 ## Verificado no código
 
-- [código] `docs` (`cpf`, `cnpj`, `inscr_estadual`, `inscr_municipal`), `emails` (`email`, `email_resgate`), `fones` (`fone_fixo`, `fone_celular`, `fone_contacto`), todos com `id_cadastros`. `UNIQUE` **global** em `cpf`, `cnpj`, as duas inscrições, `email`, `fone_fixo`, `fone_celular`.
+- [código] `docs`, `emails` e `fones` ligam-se por `id_cadastros`. Unicidade por empresa em `services/cadastro/unicidade.ts` (2026-11-26): documento repetido recusa; e-mail e telefone repetidos devolvem `avisos`.
 - [código] `cadastros`: uma FK por papel (empresas, visitantes, consumidores, clientes, fornecedores, funcionários), `id_cidades`, `id_imagens`, `endereco`, `complemento`, `bairro`, `cep`, `has_*`. **Sem coluna de número.** FKs com `default: 0`.
 - [código] `consumidores` e `clientes` têm `id_empresas`, `id_pessoas`, `nome`, `fantasy`. **Sem campo de arquivamento** (só `users` e `chaves` têm flag de ativo).
 - [código] `cidades` única por (`nome`, `id_estados`). `empresas` única por (`nome`, `fantasy`, `id_pessoas`). Tabela é `emails`, flag é `has_email`.
-- [código] Filiais têm CNPJ próprio (raiz comum, sufixo e dígitos diferentes): o `UNIQUE` em `cnpj` está correto.
+- [código] Filiais têm CNPJ próprio (raiz comum, sufixo e dígitos diferentes), e cada filial é uma empresa independente.
 
 ## Decisões do grill (2026-11-13) ✔
 
@@ -79,7 +92,7 @@ O que vem depois do contato (por exemplo, o primeiro usuário) o dono deixou **e
 
 5. **Arquivar o Consumidor** serve só para **não deletar** o registro. Só se arquiva **depois de checado** que ele **virou Cliente**. Vale para qualquer registro **transferido (importado)** para outro papel (Cliente, Fornecedor etc.): o arquivado **mantém o id** (sem buraco de registro deletado na sequência) e **preserva o histórico**, para saber o que ocorreu.
 6. **Desarquivar** só no **Config** e só para **reparar um erro** na mudança; exige **justificativa** (registrada: quem, quando, motivo).
-7. **Rastro** ✔ (decidido em 2026-11-19): ao converter, o backend grava uma linha em **`arquivados`**, na **mesma transação** que arquiva a origem (o `id_consumidores` do cadastro zera). Sem snapshot: a linha arquivada na origem é a cópia. Campos: `id`, `tab_origem`, `id_origem`, `dataorigem` (criação do registro original), `id_destino`, `tab_destino`, `motivo` (`varchar(30)`, justificativa da conversão ou do desarquivamento), `id_users` (número de quem executou, sem FK: o histórico não deve depender de o `users` continuar existindo), `nomeusers` (nome gravado como texto), `createdBy`, `createdAt`, `updatedBy`, `updatedAt` (os quatro de auditoria ficam, para listar e auditar). Só o backend grava; o frontend não envia.
+7. **Rastro** ✔ (decidido em 2026-11-19): ao converter, o backend grava uma linha em **`arquivados`**, na **mesma transação** que arquiva a origem (na transferência, o `id_consumidores` do cadastro zera). Sem snapshot: a linha arquivada na origem é a cópia. Campos: `id`, `tab_origem`, `id_origem`, `dataorigem` (criação do registro original), `id_destino`, `tab_destino`, `motivo` (`varchar(30)`, justificativa da conversão ou do desarquivamento), `id_users` (número de quem executou, sem FK: o histórico não deve depender de o `users` continuar existindo), `nomeusers` (nome gravado como texto), `createdBy`, `createdAt`, `updatedBy`, `updatedAt` (os quatro de auditoria ficam, para listar e auditar). Só o backend grava; o frontend não envia.
 8. **Flags `has_doc`, `has_email`, `has_fone`**: o **backend** as atualiza na **mesma transação** que grava documento ou contatos; o frontend nunca as envia.
 9. **Assistente da empresa**: grava **passo a passo**, e o cadastro fica marcado **"incompleto"** até o fim, para o sistema **retomar** o assistente em vez de deixar registros órfãos.
 

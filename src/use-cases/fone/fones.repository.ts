@@ -9,6 +9,7 @@ import {
   Repository
 } from 'typeorm';
 
+import { avisosDeContato } from '../../services/cadastro/unicidade';
 import { FonesEntity } from './fones.entity';
 import {
   foneParaGravar,
@@ -25,36 +26,16 @@ export class FonesRepository {
   }
 
   // ============================================================
-  // * DUPLICIDADE *
+  // * DUPLICIDADE (só avisa) *
   // ============================================================
-  async hasDuplicatedFoneFixo(
-    fone_fixo: string,
-    excludes: number[] = []
-  ): Promise<FonesEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('fones')
-      .where('fones.fone_fixo = :fone_fixo', { fone_fixo });
-
-    if (excludes.length > 0) {
-      query.andWhere('fones.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
-  }
-
-  async hasDuplicatedFoneCelular(
-    fone_celular: string,
-    excludes: number[] = []
-  ): Promise<FonesEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('fones')
-      .where('fones.fone_celular = :fone_celular', { fone_celular });
-
-    if (excludes.length > 0) {
-      query.andWhere('fones.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
+  async avisos(fones: FonesEntity): Promise<string[]> {
+    return avisosDeContato(
+      this.repo.manager,
+      'fones',
+      fones.id_cadastros,
+      [fones.fone_fixo, fones.fone_celular, fones.fone_contacto],
+      fones.id
+    );
   }
 
   // ============================================================
@@ -91,22 +72,6 @@ export class FonesRepository {
     const fone_celular = foneParaGravar(fones.fone_celular, 'fone_celular');
     const fone_contacto = foneParaGravar(fones.fone_contacto, 'fone_contacto');
 
-    if (fone_fixo) {
-      const duplicatedFixo = await this.hasDuplicatedFoneFixo(fone_fixo);
-      if (duplicatedFixo) {
-        throw new Error('Telefone fixo já cadastrado!');
-      }
-    }
-
-    if (fone_celular) {
-      const duplicatedCelular = await this.hasDuplicatedFoneCelular(
-        fone_celular
-      );
-      if (duplicatedCelular) {
-        throw new Error('Telefone celular já cadastrado!');
-      }
-    }
-
     const data = this.repo.create({
       ...fones,
       fone_fixo,
@@ -118,15 +83,7 @@ export class FonesRepository {
       updatedBy: fones.updatedBy ?? 0
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Telefone já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.repo.save(data);
   }
 
   async findOneFonesById(fonesId: number): Promise<FonesEntity | null> {
@@ -180,28 +137,6 @@ export class FonesRepository {
         ? foneParaGravar(fones.fone_contacto, 'fone_contacto')
         : current.fone_contacto;
 
-    if (fone_fixo && fone_fixo !== current.fone_fixo) {
-      const duplicatedFixo = await this.hasDuplicatedFoneFixo(
-        fone_fixo,
-        [fonesId]
-      );
-
-      if (duplicatedFixo) {
-        throw new Error('Telefone fixo já cadastrado!');
-      }
-    }
-
-    if (fone_celular && fone_celular !== current.fone_celular) {
-      const duplicatedCelular = await this.hasDuplicatedFoneCelular(
-        fone_celular,
-        [fonesId]
-      );
-
-      if (duplicatedCelular) {
-        throw new Error('Telefone celular já cadastrado!');
-      }
-    }
-
     const data = this.repo.create({
       ...current,
       ...fones,
@@ -214,15 +149,7 @@ export class FonesRepository {
       id: fonesId
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Telefone já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.repo.save(data);
   }
 
   async deleteFonesId(fonesId: number): Promise<boolean> {

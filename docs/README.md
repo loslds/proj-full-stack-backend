@@ -18,6 +18,7 @@ Fonte única da documentação de backend **e** frontend. Estado verificado no c
 
 ## Outros
 
+- [estrutura-das-tabelas.md](estrutura-das-tabelas.md): campos, tipos e papel de cada tabela, da empresa até o login. Leia antes de alterar uma tabela.
 - [carrossel-home.md](carrossel-home.md): imagens e vídeos da Home (decisões de 2026-11-24, ainda não implementado). Leia antes de criar a tabela ou o upload do carrossel.
 - [padrao-de-documentacao.md](padrao-de-documentacao.md): como escrever e manter estes docs.
 - [como-rodar.md](como-rodar.md): subir banco, backend e frontend.

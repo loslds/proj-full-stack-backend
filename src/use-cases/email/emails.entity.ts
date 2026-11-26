@@ -6,14 +6,13 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   JoinColumn,
-  Unique,
   Index
 } from 'typeorm';
 
 import { CadastrosEntity } from '../cadastro/cadastros.entity';
 
 @Entity('emails')
-@Unique(['email'])
+// repetido na empresa só avisa: services/cadastro/unicidade.ts
 @Index('idx_emails_email', ['email'])
 @Index('idx_emails_email_resgate', ['email_resgate'])
 @Index('idx_emails_id_cadastros', ['id_cadastros'])

@@ -60,11 +60,6 @@ export const docsService = {
 
         updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-        UNIQUE KEY uk_docs_cpf (cpf),
-        UNIQUE KEY uk_docs_cnpj (cnpj),
-        UNIQUE KEY uk_docs_inscr_estadual (inscr_estadual),
-        UNIQUE KEY uk_docs_inscr_municipal (inscr_municipal),
-
         INDEX idx_docs_id_cadastros (id_cadastros),
         INDEX idx_docs_cpf (cpf),
         INDEX idx_docs_cnpj (cnpj),

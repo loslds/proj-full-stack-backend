@@ -2,13 +2,6 @@
 //C:\repository\proj-full-stack-backend\src\services\utility\cadastros\resolveCadastrosOrigem.ts
 
 export function resolveCadastrosOrigem(row) {
-  if (row.id_empresas > 0) {
-    return {
-      id_origem: row.id_empresas,
-      tab_nome: "empresas",
-      origem_nome: row.empresas_nome ?? "",
-    };
-  }
 
   if (row.id_visitantes > 0) {
     return {
@@ -47,6 +40,15 @@ export function resolveCadastrosOrigem(row) {
       id_origem: row.id_funcionarios,
       tab_nome: "funcionarios",
       origem_nome: row.funcionarios_nome ?? "",
+    };
+  }
+
+  // sem papel: é o cadastro da própria empresa
+  if (row.id_empresas > 0) {
+    return {
+      id_origem: row.id_empresas,
+      tab_nome: "empresas",
+      origem_nome: row.empresas_nome ?? "",
     };
   }
 

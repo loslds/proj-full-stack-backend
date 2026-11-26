@@ -15,6 +15,7 @@ import logsRoute from "./system/logs.route";
 import { systemHealthCheck } from "./services/systemHealthCheck";
 import { ensureSystemReady } from "./services/ensuresSystemReady";
 import { garantirLinhasZero } from "./services/table/seed/linhaZero";
+import { removerUnicosAntigos } from "./services/table/removerUnicosAntigos";
 
 // ==================================================
 // 1️⃣ Verifica se a porta está livre 15-05-2026
@@ -76,6 +77,12 @@ app.use(errorHandler);
 // ==================================================
 (async () => {
   try {
+    // 🔹 Tira os índices únicos antigos antes do synchronize (idempotente)
+    const unicosRemovidos = await removerUnicosAntigos();
+    if (unicosRemovidos.length > 0) {
+      console.log("✅ Índices únicos antigos removidos:", unicosRemovidos);
+    }
+
     // 🔹 Inicializa DataSource
     await AppDataSource.initialize();
     console.log("✅ Conectado ao banco de dados");

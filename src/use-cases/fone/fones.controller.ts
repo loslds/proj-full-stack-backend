@@ -30,7 +30,8 @@ export class FonesController {
 
       return res.status(201).send({
         success: true,
-        fones
+        fones,
+        avisos: await this.fonesRepository.avisos(fones)
       });
     } catch (error) {
       next(error);
@@ -57,7 +58,8 @@ export class FonesController {
 
       return res.status(200).send({
         success: true,
-        fones
+        fones,
+        avisos: await this.fonesRepository.avisos(fones)
       });
     } catch (error) {
       next(error);

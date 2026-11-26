@@ -131,16 +131,8 @@ export const cadastrosService = {
           FOREIGN KEY (id_imagens)
           REFERENCES imagens(id)
           ON DELETE SET NULL
-          ON UPDATE CASCADE,
-
-        CONSTRAINT chk_cadastros_origem_unica CHECK (
-          (CASE WHEN id_empresas > 0 THEN 1 ELSE 0 END) +
-          (CASE WHEN id_visitantes > 0 THEN 1 ELSE 0 END) +
-          (CASE WHEN id_consumidores > 0 THEN 1 ELSE 0 END) +
-          (CASE WHEN id_clientes > 0 THEN 1 ELSE 0 END) +
-          (CASE WHEN id_fornecedores > 0 THEN 1 ELSE 0 END) +
-          (CASE WHEN id_funcionarios > 0 THEN 1 ELSE 0 END) = 1
-        )
+          ON UPDATE CASCADE
+        -- regras de papéis: services/cadastro/regrasCadastro.ts
       )
     `);
 

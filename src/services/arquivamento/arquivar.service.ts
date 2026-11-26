@@ -7,8 +7,10 @@
 //   - destino: `tab_destino` + `id_destino` (transferência para outro papel);
 //     sem destino (id_destino = 0 e tab_destino vazio) é uma exclusão;
 //   - só se arquiva depois de checar que o destino existe;
-//   - com `cadastros` ligado à origem: o ponteiro da origem vai a 0 e o do
-//     destino recebe o novo id (mesma transação). `users` não tem ponteiro.
+//   - na transferência, o ponteiro da origem em `cadastros` vai a 0 e o do
+//     destino recebe o novo id (mesma transação);
+//   - na exclusão, o ponteiro FICA: a situação é lida no próprio papel, e a
+//     pesquisa informa que está arquivado. `users` não tem ponteiro.
 // Só o backend grava `arquivados`: quem executou (`id_users`, `nomeusers`)
 // virá do token quando a autenticação existir; até lá ficam 0 e vazio.
 
@@ -107,34 +109,33 @@ export async function arquivarRegistro(params: ArquivarParams) {
     }
 
     // Troca de papel: o cadastro deixa de apontar para a origem (vai a 0) e
-    // passa a apontar para o destino. O `cadastros` nunca é apagado.
+    // passa a apontar para o destino. Na exclusão o `cadastros` não muda.
     const colOrigem = COLUNA_NO_CADASTRO[tabela];
-    if (colOrigem) {
+    if (colOrigem && temDestino) {
+      const colDestino = COLUNA_NO_CADASTRO[tab_destino];
       const cad = await manager.query(
-        `SELECT id, ${temDestino ? COLUNA_NO_CADASTRO[tab_destino] : colOrigem} AS atual
+        `SELECT id, id_empresas, ${colDestino} AS atual
            FROM cadastros WHERE ${colOrigem} = ? FOR UPDATE`,
         [id]
       );
       if (cad.length) {
-        if (temDestino) {
-          const colDestino = COLUNA_NO_CADASTRO[tab_destino];
-          if (Number(cad[0].atual) > 0) {
-            throw new HttpException(
-              409,
-              `O cadastro ${cad[0].id} já tem ${colDestino} definido`
-            );
-          }
-          await manager.query(
-            `UPDATE cadastros SET ${colOrigem} = 0, ${colDestino} = ? WHERE id = ?`,
-            [id_destino, cad[0].id]
-          );
-        } else {
-          // exclusão: o cadastro fica, sem este papel
-          await manager.query(
-            `UPDATE cadastros SET ${colOrigem} = 0 WHERE id = ?`,
-            [cad[0].id]
+        if (Number(cad[0].atual) > 0) {
+          throw new HttpException(
+            409,
+            `O cadastro ${cad[0].id} já tem ${colDestino} definido`
           );
         }
+        const [destino] = await manager.query(
+          `SELECT id_empresas FROM ${tab_destino} WHERE id = ?`,
+          [id_destino]
+        );
+        if (Number(destino.id_empresas) !== Number(cad[0].id_empresas)) {
+          throw new HttpException(409, 'O destino é de outra empresa');
+        }
+        await manager.query(
+          `UPDATE cadastros SET ${colOrigem} = 0, ${colDestino} = ? WHERE id = ?`,
+          [id_destino, cad[0].id]
+        );
       }
     }
 

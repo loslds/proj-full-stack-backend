@@ -8,14 +8,12 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
-  Unique
 } from 'typeorm';
 
 import { CadastrosEntity } from '../cadastro/cadastros.entity';
 
 @Entity('fones')
-@Unique(['fone_fixo'])
-@Unique(['fone_celular'])
+// repetido na empresa só avisa: services/cadastro/unicidade.ts
 @Index('idx_fones_id_cadastros', ['id_cadastros'])
 @Index('idx_fones_fone_fixo', ['fone_fixo'])
 @Index('idx_fones_fone_celular', ['fone_celular'])

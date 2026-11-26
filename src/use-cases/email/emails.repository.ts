@@ -9,6 +9,7 @@ import {
   Repository
 } from 'typeorm';
 
+import { avisosDeContato } from '../../services/cadastro/unicidade';
 import { EmailsEntity } from './emails.entity';
 import type { EmailsCreate } from './emails.dto';
 
@@ -20,21 +21,16 @@ export class EmailsRepository {
   }
 
   // ============================================================
-  // * DUPLICIDADE *
+  // * DUPLICIDADE (só avisa) *
   // ============================================================
-  async hasDuplicatedEmail(
-    email: string,
-    excludes: number[] = []
-  ): Promise<EmailsEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('emails')
-      .where('emails.email = :email', { email });
-
-    if (excludes.length > 0) {
-      query.andWhere('emails.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
+  async avisos(emails: EmailsEntity): Promise<string[]> {
+    return avisosDeContato(
+      this.repo.manager,
+      'emails',
+      emails.id_cadastros,
+      [emails.email],
+      emails.id
+    );
   }
 
   // ============================================================
@@ -70,12 +66,6 @@ export class EmailsRepository {
     const email = emails.email.trim();
     const email_resgate = emails.email_resgate?.trim() ?? null;
 
-    const duplicated = await this.hasDuplicatedEmail(email);
-
-    if (duplicated) {
-      throw new Error('Email já cadastrado!');
-    }
-
     const data = this.repo.create({
       ...emails,
       email,
@@ -84,15 +74,7 @@ export class EmailsRepository {
       updatedBy: emails.updatedBy ?? 0
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Email já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.repo.save(data);
   }
 
   async findOneEmailsById(emailsId: number): Promise<EmailsEntity | null> {
@@ -137,14 +119,6 @@ export class EmailsRepository {
         ? emails.email_resgate?.trim() ?? null
         : current.email_resgate;
 
-    if (email !== current.email) {
-      const duplicated = await this.hasDuplicatedEmail(email, [emailsId]);
-
-      if (duplicated) {
-        throw new Error('Email já cadastrado!');
-      }
-    }
-
     const data = this.repo.create({
       ...current,
       ...emails,
@@ -153,15 +127,7 @@ export class EmailsRepository {
       id: emailsId
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Email já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.repo.save(data);
   }
 
   async deleteEmailsId(emailsId: number): Promise<boolean> {

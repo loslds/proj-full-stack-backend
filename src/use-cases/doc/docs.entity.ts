@@ -8,16 +8,12 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
-  Unique
 } from 'typeorm';
 
 import { CadastrosEntity } from '../cadastro/cadastros.entity';
 
 @Entity('docs')
-@Unique(['cpf'])
-@Unique(['cnpj'])
-@Unique(['inscr_estadual'])
-@Unique(['inscr_municipal'])
+// únicos por empresa: services/cadastro/unicidade.ts
 @Index('idx_docs_id_cadastros', ['id_cadastros'])
 @Index('idx_docs_cpf', ['cpf'])
 @Index('idx_docs_cnpj', ['cnpj'])

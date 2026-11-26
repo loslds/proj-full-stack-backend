@@ -60,9 +60,6 @@ export const fonesService = {
 
         updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-        UNIQUE KEY uk_fones_fone_fixo (fone_fixo),
-        UNIQUE KEY uk_fones_fone_celular (fone_celular),
-
         INDEX idx_fones_id_cadastros (id_cadastros),
         INDEX idx_fones_fone_fixo (fone_fixo),
         INDEX idx_fones_fone_celular (fone_celular),

@@ -443,10 +443,11 @@ export class CadastrosController {
     }
   }
 
-  /** GET /localizar?fone=&nome=&doc= -> quem já existe (e em que papel) */
+  /** GET /localizar?id_empresas=&fone=&nome=&doc= -> quem já existe na empresa, em que papel e situação */
   async localizar(req: Request, res: Response, next: NextFunction) {
     try {
       const cadastros = await localizarCadastros({
+        id_empresas: Number(req.query.id_empresas),
         fone: req.query.fone !== undefined ? String(req.query.fone) : undefined,
         nome: req.query.nome !== undefined ? String(req.query.nome) : undefined,
         doc: req.query.doc !== undefined ? String(req.query.doc) : undefined

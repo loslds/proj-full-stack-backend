@@ -78,8 +78,11 @@ export async function loginUsuario(entrada: {
 
   return AppDataSource.transaction(async (manager): Promise<ResultadoLogin> => {
     const [chave] = await manager.query(
-      `SELECT c.id_users, c.psw_hash, c.pin_hash
+      `SELECT c.id_users, c.psw_hash, c.pin_hash, e.bloqueado AS empresa_bloqueada
          FROM chaves c
+         JOIN users us ON us.id = c.id_users
+         JOIN cadastros cd ON cd.id = us.id_cadastros AND cd.id_empresas = c.id_empresas
+         JOIN empresas e ON e.id = c.id_empresas
         WHERE c.id_empresas = ? AND c.identificador = ? AND c.ativo = 1 AND c.id_users > 0
         LIMIT 1`,
       [id_empresas, identificador]
@@ -89,6 +92,11 @@ export async function loginUsuario(entrada: {
     if (!chave) {
       await verificarSenha(senha, HASH_FALSO);
       return falha(401, MSG_INVALIDO);
+    }
+
+    // o bloqueio da empresa vale para todos os usuários dela
+    if (Number(chave.empresa_bloqueada) === 1) {
+      return falha(423, 'Empresa bloqueada.');
     }
 
     const [u] = await manager.query(

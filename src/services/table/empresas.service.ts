@@ -48,6 +48,13 @@ export const empresasService = {
           NULL
           COLLATE utf8mb4_general_ci,
 
+        bloqueado TINYINT(1) NOT NULL DEFAULT 0,
+
+        motivo_bloqueio VARCHAR(60)
+          NOT NULL
+          DEFAULT ''
+          COLLATE utf8mb4_general_ci,
+
         createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
         createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,

@@ -55,6 +55,24 @@ export class ChavesRepository {
     return query.getOne();
   }
 
+  /** A empresa da chave tem de ser a do cadastro do usuário. */
+  private async assertEmpresaDoUsuario(
+    id_users: number,
+    id_empresas: number
+  ): Promise<void> {
+    if (id_users <= 0) return;
+
+    const [dono] = await this.repo.manager.query(
+      `SELECT c.id_empresas FROM users u
+         JOIN cadastros c ON c.id = u.id_cadastros
+        WHERE u.id = ?`,
+      [id_users]
+    );
+    if (!dono || Number(dono.id_empresas) !== id_empresas) {
+      throw new HttpException(409, 'O usuário não pertence a esta empresa.');
+    }
+  }
+
   // ============================================================
   // * CRUD *
   // ============================================================
@@ -85,6 +103,11 @@ export class ChavesRepository {
   }
 
   async createChaves(chaves: ChavesCreate): Promise<ChavesEntity> {
+    await this.assertEmpresaDoUsuario(
+      chaves.id_users ?? 0,
+      chaves.id_empresas ?? 0
+    );
+
     const duplicated = await this.hasDuplicatedChaves(
       chaves.identificador,
       chaves.id_empresas
@@ -169,6 +192,14 @@ export class ChavesRepository {
 
     if (!current) {
       throw new Error(`Chave com ID ${chavesId} não encontrada.`);
+    }
+
+    // só confere quando o dono ou a empresa mudam
+    if (chaves.id_users !== undefined || chaves.id_empresas !== undefined) {
+      await this.assertEmpresaDoUsuario(
+        chaves.id_users ?? current.id_users,
+        chaves.id_empresas ?? current.id_empresas
+      );
     }
 
     const duplicated = await this.hasDuplicatedChaves(

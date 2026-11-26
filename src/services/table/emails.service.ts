@@ -53,7 +53,6 @@ export const emailsService = {
 
         updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-        UNIQUE KEY uk_emails_email (email),
         INDEX idx_emails_email (email),
         INDEX idx_emails_email_resgate (email_resgate),
         INDEX idx_emails_id_cadastros (id_cadastros),
