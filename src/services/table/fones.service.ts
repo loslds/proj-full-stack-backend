@@ -38,17 +38,19 @@ export const fonesService = {
           NOT NULL
           DEFAULT 0,
 
-        fone_fixo VARCHAR(10)
+        fone_fixo VARCHAR(15)
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
 
-        fone_celular VARCHAR(10)
+        fone_celular VARCHAR(15)
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
 
-        fone_contacto VARCHAR(10)
+        fone_contacto VARCHAR(15)
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
+
+        tem_whatsapp TINYINT(1) NOT NULL DEFAULT 0,
 
         createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 

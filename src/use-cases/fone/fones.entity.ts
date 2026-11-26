@@ -51,7 +51,7 @@ export class FonesEntity {
   // ============================================================
   @Column({
     type: 'varchar',
-    length: 10,
+    length: 15,
     nullable: true,
     collation: 'utf8mb4_general_ci'
   })
@@ -59,7 +59,7 @@ export class FonesEntity {
 
   @Column({
     type: 'varchar',
-    length: 10,
+    length: 15,
     nullable: true,
     collation: 'utf8mb4_general_ci'
   })
@@ -67,11 +67,20 @@ export class FonesEntity {
 
   @Column({
     type: 'varchar',
-    length: 10,
+    length: 15,
     nullable: true,
     collation: 'utf8mb4_general_ci'
   })
   fone_contacto: string | null;
+
+  // 1 = o número de fone_celular tem WhatsApp
+  @Column({
+    type: 'tinyint',
+    width: 1,
+    nullable: false,
+    default: 0
+  })
+  tem_whatsapp: number;
 
   // ============================================================
   // AUDITORIA

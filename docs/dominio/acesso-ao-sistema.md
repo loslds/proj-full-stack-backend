@@ -31,6 +31,25 @@ Ao salvar esses dados, o sistema pede que o usuário **aceite responder pergunta
 1. Se aceitar, o sistema **sorteia 3 perguntas** da tabela `perguntas`.
 2. As **3 respostas** são gravadas em **`pergsresps`**.
 
+**E-mail de resgate** ✔ (2026-11-26): `emails.email_resgate` é o **segundo e-mail** do cadastro, para quem perdeu o e-mail de acesso ou mudou de serviço e precisa entrar para **atualizar o e-mail ou a senha**. O sistema pede o e-mail de resgate e envia o link para ele. Tanto por esse caminho quanto pelo e-mail de acesso, a pessoa **passa pela segunda verificação de segurança** (confirmar que é ela mesma) antes de alterar qualquer coisa: o link sozinho não basta.
+
+✔ (2026-11-26) Quem não consegue passar pela verificação (por exemplo, não aceitou responder as perguntas) **entra em contato com o administrador**. Depois de **5 tentativas** o sistema **bloqueia**. Para atender, o administrador entra com **a própria senha ou com a chave-master**.
+
+**Liberação pelo administrador** ✔ (2026-11-26):
+
+1. O administrador entra (própria senha ou chave-master) e **vê o motivo do bloqueio**.
+2. Conforme o fato, **libera ou não**.
+3. Pode **enviar um link** para a pessoa cadastrar uma **nova senha**.
+4. Feita a troca, a pessoa **entra** e **atualiza os dados no seu cadastro**.
+
+**Por onde enviar** ✔ (2026-11-26): o resgate é feito **por pesquisa** do cadastro, e o sistema **solicita a confirmação do e-mail de resgate**. Se a pessoa perdeu os dois e-mails e tem **telefone** cadastrado, o sistema envia **SMS**; se o número tiver **WhatsApp**, envia também a mensagem por WhatsApp.
+
+[código] `fones.tem_whatsapp` (0/1) marca se o celular tem WhatsApp. SMS e WhatsApp exigem provedor externo (a escolher).
+
+Vale também para férias e bloqueio manual: a própria senha do administrador ou a master (substitui a regra de 2026-11-24, "só pela senha master").
+
+`?` A segunda verificação são as 3 perguntas de `pergsresps`? O bloqueio no resgate segue os mesmos degraus do login (15 min, 1 h, até o resgate) ou vai direto ao administrador?
+
 ### 5. Volta à HOME para logar ✔
 
 Terminado o Config, o sistema retorna à HOME e o usuário faz o **login**.

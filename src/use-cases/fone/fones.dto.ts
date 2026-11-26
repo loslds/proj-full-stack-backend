@@ -16,23 +16,25 @@ const fonesBaseSchema = z.object({
   fone_fixo: z
     .string()
     .trim()
-    .max(10, 'fone_fixo deve ter no máximo 10 caracteres')
+    .max(25, 'fone_fixo deve ter no máximo 25 caracteres')
     .optional()
     .nullable(),
 
   fone_celular: z
     .string()
     .trim()
-    .max(10, 'fone_celular deve ter no máximo 10 caracteres')
+    .max(25, 'fone_celular deve ter no máximo 25 caracteres')
     .optional()
     .nullable(),
 
   fone_contacto: z
     .string()
     .trim()
-    .max(10, 'fone_contacto deve ter no máximo 10 caracteres')
+    .max(25, 'fone_contacto deve ter no máximo 25 caracteres')
     .optional()
     .nullable(),
+
+  tem_whatsapp: z.number().int().min(0).max(1).optional(),
 
   createdBy: z
     .number()

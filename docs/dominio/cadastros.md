@@ -89,7 +89,7 @@ O que vem depois do contato (por exemplo, o primeiro usuário) o dono deixou **e
 13. **Número do endereço**: nova coluna `numero` em `cadastros`, para a regra "complemento ou número diferente" funcionar.
 
 14. **Endereço igual só avisa**; a regra "complemento ou número diferente" vale para **qualquer cadastro**.
-15. **Telefone** guardado em **E.164** pelo backend (`libphonenumber-js`), para o mesmo número não entrar de dois jeitos.
+15. **Telefone** guardado pelo backend **somente com números**, com o código do país e **sem o `+`** (ex.: `5562999991234`), em `varchar(15)`, para o mesmo número não entrar de dois jeitos (revisto em 2026-11-26; antes era E.164 com `libphonenumber-js`). [código] `helpers/telefone.ts`: 10 ou 11 dígitos recebem o `55`; número de outro país precisa do `+` ao digitar; texto inválido responde 400. `fones.tem_whatsapp` (0/1) vale para o `fone_celular` e volta a 0 quando não há celular.
 16. **Assistente** = **componente único** parametrizado por papel (empresa, cliente, fornecedor, funcionário, consumidor); as telas `Cad*` atuais servem de base para listar e pesquisar.
 17. **`formhlpemp`** em **texto simples**, limpo pelo backend antes de gravar. **Logo** por **upload**, com tipo e tamanho validados no servidor.
 

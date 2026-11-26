@@ -10,6 +10,7 @@
 
 import { AppDataSource } from '../../config/db';
 import { HttpException } from '../../exceptions/HttpException';
+import { foneParaPesquisa, soDigitos } from '../../helpers/telefone';
 
 export interface LocalizarParams {
   fone?: string;
@@ -17,12 +18,11 @@ export interface LocalizarParams {
   doc?: string;
 }
 
-const soDigitos = (v: string) => v.replace(/\D/g, '');
 const SEM_MASCARA = (col: string) =>
   `REPLACE(REPLACE(REPLACE(${col}, '.', ''), '-', ''), '/', '')`;
 
 export async function localizarCadastros(params: LocalizarParams) {
-  const fone = soDigitos(params.fone ?? '');
+  const fone = foneParaPesquisa(params.fone ?? '');
   const doc = soDigitos(params.doc ?? '');
   const nome = (params.nome ?? '').trim();
 

@@ -9,6 +9,7 @@ SELECT
   f.fone_fixo,
   f.fone_celular,
   f.fone_contacto,
+  f.tem_whatsapp,
 
   c.id_empresas,
   c.id_visitantes,
