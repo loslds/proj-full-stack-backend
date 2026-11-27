@@ -138,6 +138,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-11-27 (contador) | Para caber com centenas de slides, as bolinhas viraram contador "N / total" e só o slide atual e os vizinhos vão para a tela. | Decidir se a Home recebe um sorteio de poucos itens em vez de todos. |
 | 2026-11-27 (5 em 5 s) | **Dona:** o relógio não andava e pediu troca de 5 em 5 s, retomando após 30 s parado. Causa: o Windows dela está com as animações desligadas e o carrossel começava pausado sem retomar. Corrigido e conferido com e sem animações. A Home não usa `duracao_s` (todos 5 s, inclusive vídeo). | Confirmar se vídeos devem passar de 5 s. |
 | 2026-11-27 (15 s e 5 s) | **Dona:** slide com vídeo fica 15 s, só imagem 5 s. Implementado no `CarrosselBanner`. | `duracao_s` segue sem uso na Home. |
+| 2026-11-27 (filtro) | **Dona:** três botões na Home: só imagem, só vídeo, imagem e vídeo. Feito (`FiltroSlides.tsx`); clicar no marcado volta a todos. | - |
 
 ## Onde ainda mudar (2026-11-26)
 
