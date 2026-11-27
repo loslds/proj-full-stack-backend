@@ -136,6 +136,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-11-27 (Home com slides) | Frontend `nova-ui`: `/nova-home` lê os 13 slides padrão (`useSlidesHome.ts`); `CarrosselBanner` aceita vídeo e imagem, com título, descrição e tempo por item. `tsc`, `eslint` e `build` ok; no navegador: troca a cada 15 s, pausa, continuar, vídeo e tela de celular. Não testados: erro de carregamento e "menos movimento". Commit local, sem push. | Dona ver a tela e ajustar; sorteio; Home antiga (`/`) segue sem slides. |
 | 2026-11-27 (relógio da Home) | **Dona:** trocar a cada 15 s; o mouse interrompe; parado por 30 s volta sozinho. Implementado no `CarrosselBanner` e conferido no navegador com relógio simulado. | - |
 | 2026-11-27 (contador) | Para caber com centenas de slides, as bolinhas viraram contador "N / total" e só o slide atual e os vizinhos vão para a tela. | Decidir se a Home recebe um sorteio de poucos itens em vez de todos. |
+| 2026-11-27 (5 em 5 s) | **Dona:** o relógio não andava e pediu troca de 5 em 5 s, retomando após 30 s parado. Causa: o Windows dela está com as animações desligadas e o carrossel começava pausado sem retomar. Corrigido e conferido com e sem animações. A Home não usa `duracao_s` (todos 5 s, inclusive vídeo). | Confirmar se vídeos devem passar de 5 s. |
 
 ## Onde ainda mudar (2026-11-26)
 
