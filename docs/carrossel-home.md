@@ -12,39 +12,55 @@ Decisões da dona do produto (2026-11-24) para o conteúdo de apresentação da 
 6. **Upload pelo Config**, por empresa (`id_empresas`), com nome de arquivo no padrão `img_def_carrocel`.
 7. **Sorteio no backend:** ao entrar no sistema, o backend devolve uma lista embaralhada de itens ativos; o frontend gira entre eles.
 
-## Campos de `slides` (revistos em 2026-11-25)
+## Campos de `slides` (revistos em 2026-11-27)
+
+Substitui os itens 2 e 6 acima e a tabela `midias` (eliminada em 2026-11-27): o formato sai dos próprios campos.
 
 | Campo | Uso |
 | --- | --- |
-| `id` | chave |
-| `id_empresas` | empresa dona do slide; obrigatória, padrão 0, FK `empresas` (a linha 0 é recusada pela API) |
-| `id_midias` | formato; obrigatório, padrão 0 (sem linha 0 em `midias`, o banco recusa), FK `midias`: 1 vídeo, 2 imagem, 3 vídeo e imagem |
-| `nome` | identifica o slide no Config |
-| `arquivo_video`, `url_video` | vídeo; exigido nas mídias 1 e 3, recusado na 2 |
-| `arquivo_imagem`, `url_imagem` | imagem; exigida nas mídias 2 e 3, recusada na 1 |
+| `id` | 1 a 99 reservados aos padrão; os demais a partir de 100 |
+| `id_empresas` | empresa dona, FK `empresas`; 0 = padrão do sistema |
+| `id_clientes` | cliente da mesma empresa, FK `clientes`; 0 = nenhum |
+| `nome` | como foi digitado; pode repetir entre empresas e clientes |
+| `videos`, `url_video`, `conteudo_video` | vídeo; vazio se não houver |
+| `imagens`, `url_imagem`, `conteudo_imagem` | imagem; vazio se não houver |
 | `descricao` | texto sobre o objeto |
-| `duracao_s` | tempo de exibição, 1 a 15 (validado no DTO; padrão 15) |
+| `duracao_s` | tempo de exibição, 1 a 15 (padrão 15) |
 | `ativo` | desativa sem apagar |
-| `createdBy/At`, `updatedBy/At` | padrão das tabelas |
 
-## Tabela `midias` (formato do slide)
+## Carga por ZIP (padrão de instalação)
 
-Criada em 2026-11-25: `src/use-cases/midia/`, `services/table/midias.service.ts` e `seed/midias.seed.ts`, rota `/api/midias`. Campos: `id`, `nome` (único) e auditoria. Ids fixos: `1` Vídeo, `2` Imagem, `3` Vídeo e Imagem. Sem linha `0` (decisão da dona, 2026-11-25).
+Mesmo modelo das imagens (`services/table/slides.service.ts`); roda a cada subida, depois das linhas `id = 0`.
 
-Em `slides`, `id_midias` define o formato (implementado em 2026-11-25).
+- Entrada: `src/assets/arq_zip/sld_vdo_sys.zip` e `sld_img_sys.zip`.
+- Nomes: `sld_def_vdoNN.mp4` (até 20 MB) e `sld_def_imgNN.jpg|png|webp` (até 5 MB), `NN` de 01 a 99. O número é o `id`; o mesmo número une vídeo e imagem num slide. Inválido vai para `src/assets/quarentena`.
+- Com ZIP: insere o slide ou atualiza só o arquivo (nome e descrição do banco são mantidos). Textos iniciais em `seed/slides.seed.ts`.
+- Sempre: as pastas `defaults/slides/{vdo,img}` e `userclients/slides/{vdo,img}`, em `src/assets` e `C:/imagens-sgv`, são limpas e repostas a partir do banco.
+- Os ZIPs atuais são só exemplos de teste.
+
+## API (`/api/slides`)
+
+- `GET /search?id_empresas=&id_clientes=&ativo=&nome=&id=`: filtros somados; valor não numérico responde 400. O conteúdo dos arquivos nunca é devolvido.
+- `POST`: grava os dados (empresa > 0, cliente da mesma empresa); nasce desativado. Os arquivos ainda não têm envio.
+- `PATCH`: slide padrão não muda de empresa nem de cliente; sem vídeo e sem imagem não ativa.
+- `DELETE`: slide padrão não é apagado (409).
+
+## Envio pelo usuário (decidido em 2026-11-27, falta implementar)
+
+Janela simples: nome (pesquisa repetido e sugere outros), vídeo e/ou imagem, descrição e botão de enviar. O sistema forma o nome do arquivo (`sld_cli_vdo...` / `sld_cli_img...`): minúsculas, sem acentos, espaços e símbolos, mais um número automático.
 
 ## Estado
 
-Feito: tabela, CRUD e pesquisa (`GET /api/slides/search?id_empresas=&id_midias=&ativo=&nome=`). **Falta:** upload pelo Config, endpoint de sorteio, pasta de arquivos, e o frontend ler daqui.
+Feito (2026-11-27): tabela, CRUD, pesquisa e carga por ZIP, testados na API com os exemplos. **Falta:** envio de arquivos, endpoint de sorteio e o frontend ler daqui. Não testado: criar slide de empresa/cliente com sucesso (não há empresa cadastrada).
 
 ## Perguntas em aberto
 
 - Sorteio a cada carga da Home ou uma vez por sessão de login?
 - Quantos itens por vez (sugestão: 5 a 8)?
-- Vídeo com mais de 15 s: cortar na exibição ou recusar no upload? Limite de tamanho do arquivo?
+- Vídeo com mais de 15 s: cortar na exibição ou recusar no envio?
 - Como a Home, que aparece antes do login, sabe de qual empresa buscar (depende de [adr/0002-multi-tenant-pendente.md](adr/0002-multi-tenant-pendente.md))? No MVP single-tenant, usar a empresa única.
 - O endpoint de leitura precisa ser **público** quando as rotas passarem a exigir token ([roadmap](roadmap.md), módulo Acesso).
-- Upload: aceitar só jpg, png, webp e mp4; redimensionar imagens para a largura do banner.
+- Redimensionar imagens para a largura do banner?
 
 ## Pronto quando
 

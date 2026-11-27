@@ -8,7 +8,6 @@ import { estadosService } from './estados.service';
 import { cidadesService } from './cidades.service';
 import { empresasService } from './empresas.service';
 import { arquivadosService } from './arquivados.service';
-import { midiasService } from './midias.service';
 import { slidesService } from './slides.service';
 import { visitantesService } from './visitantes.service';
 import { visitasService } from './visitas.service';
@@ -43,7 +42,6 @@ export const tableServices: TableService[] = [
   cidadesService,
   empresasService, 
   arquivadosService,
-  midiasService,
   slidesService,
   visitantesService,      
   visitasService,

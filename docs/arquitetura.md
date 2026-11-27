@@ -47,7 +47,7 @@ Padrão de `use-cases/<dominio>` (copie `visita/` ou `pessoa/`): `index.ts` expo
 
 - **Identidade**: `pessoas` (tipo: sigla) → `cadastros` (um registro por papel: aponta para `empresas`, `visitantes`, `consumidores`, `clientes`, `fornecedores`, `funcionarios`, `cidades`, `imagens`) com contatos em `emails`, `docs`, `fones`.
 - **Acesso**: `users` (→ `cadastros`), `logins` (sessões), `acessos` (permissões por módulo/cargo/ação), `chaves` (identificador + hash), `pergsresps` (resposta às `perguntas`, para resgate).
-- **Domínio de apoio (seeds)**: `modulos`, `cargos`, `acoes` (níveis de permissão com cor), `perguntas`, `estados`, `cidades`, `servicos`, `grpservicos`, `imagens`, `arquivados` (histórico de arquivamento), `midias` (formato do slide: vídeo, imagem ou ambos), `slides` (imagens e vídeos do carrossel da Home; ver [carrossel-home.md](carrossel-home.md)).
+- **Domínio de apoio (seeds)**: `modulos`, `cargos`, `acoes` (níveis de permissão com cor), `perguntas`, `estados`, `cidades`, `servicos`, `grpservicos`, `imagens`, `arquivados` (histórico de arquivamento), `slides` (imagens e vídeos do carrossel da Home; ver [carrossel-home.md](carrossel-home.md)).
 - **Operação**: `visitantes` (→ `empresas`, `pessoas`), `visitas` (entrada/saída, tempo). `codsegs` tem entidade e rotas, mas não está em `systemTables`.
 - **Não existe** modelo de pedido/ordem de serviço, preço ou linha de produto.
 

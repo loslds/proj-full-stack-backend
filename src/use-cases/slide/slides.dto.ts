@@ -6,44 +6,29 @@ import { SlidesEntity } from './slides.entity';
 /** Duração máxima de cada slide, em segundos (regra do dono, 2026-11-24). */
 export const SLIDE_DURACAO_MAX_S = 15;
 
+/** Ids 1 a 99 são dos slides padrão (instalação). */
+export const SLIDE_ID_MAX_PADRAO = 99;
+
+/** Tamanho máximo dos arquivos. */
+export const SLIDE_VIDEO_MAX_BYTES = 20 * 1024 * 1024;
+export const SLIDE_IMAGEM_MAX_BYTES = 5 * 1024 * 1024;
+
 // ==========================================================
 // CREATE
+// `videos`, `imagens`, as URLs e o conteúdo não entram aqui:
+// são definidos pelo sistema na carga dos arquivos.
 // ==========================================================
 export const slidesCreateSchema = z.object({
   id_empresas: z.number().int().positive('informe a empresa'),
 
-  // 1 = Vídeo, 2 = Imagem, 3 = Vídeo e Imagem
-  id_midias: z.number().int().min(1).max(3),
+  // 0 ou ausente = slide sem cliente
+  id_clientes: z.number().int().nonnegative().optional(),
 
   nome: z
     .string()
     .trim()
-    .max(80, 'nome deve ter no máximo 80 caracteres')
-    .optional(),
-
-  arquivo_video: z
-    .string()
-    .trim()
-    .max(255, 'arquivo_video deve ter no máximo 255 caracteres')
-    .optional(),
-
-  url_video: z
-    .string()
-    .trim()
-    .max(255, 'url_video deve ter no máximo 255 caracteres')
-    .optional(),
-
-  arquivo_imagem: z
-    .string()
-    .trim()
-    .max(255, 'arquivo_imagem deve ter no máximo 255 caracteres')
-    .optional(),
-
-  url_imagem: z
-    .string()
-    .trim()
-    .max(255, 'url_imagem deve ter no máximo 255 caracteres')
-    .optional(),
+    .min(1, 'informe o nome')
+    .max(80, 'nome deve ter no máximo 80 caracteres'),
 
   descricao: z
     .string()
@@ -72,6 +57,8 @@ export const slidesCreateSchema = z.object({
 export const slidesUpdateSchema = slidesCreateSchema
   .partial()
   .extend({
+    id_empresas: z.number().int().nonnegative().optional(),
+
     id: z
       .number()
       .int()

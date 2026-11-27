@@ -16,6 +16,7 @@ import { systemHealthCheck } from "./services/systemHealthCheck";
 import { ensureSystemReady } from "./services/ensuresSystemReady";
 import { garantirLinhasZero } from "./services/table/seed/linhaZero";
 import { removerUnicosAntigos } from "./services/table/removerUnicosAntigos";
+import { slidesService } from "./services/table/slides.service";
 
 // ==================================================
 // 1️⃣ Verifica se a porta está livre 15-05-2026
@@ -104,6 +105,14 @@ app.use(errorHandler);
       }
     } catch (error) {
       console.error("⚠️ Falha ao garantir as linhas id = 0:", error);
+    }
+
+    // 🔹 Slides: carrega os ZIPs (se houver) e repõe os arquivos a partir do banco.
+    //    Depois das linhas id = 0, pois os padrão usam empresa 0 e cliente 0.
+    try {
+      await slidesService.seed();
+    } catch (error) {
+      console.error("⚠️ Falha ao carregar os slides:", error);
     }
 
     // 🔹 Health check apenas informativo

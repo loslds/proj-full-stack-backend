@@ -20,6 +20,12 @@ export const SYSTEM_PATHS = {
   SERVER_USERCLIENTS_FT: path.resolve('src/assets/userclients/ft'),
   SERVER_USERCLIENTS_LG: path.resolve('src/assets/userclients/lg'),
 
+  // Slides do carrossel: padrão (instalação) e dos clientes, vídeo e imagem
+  SERVER_SLIDES_DEF_VDO: path.resolve('src/assets/defaults/slides/vdo'),
+  SERVER_SLIDES_DEF_IMG: path.resolve('src/assets/defaults/slides/img'),
+  SERVER_SLIDES_CLI_VDO: path.resolve('src/assets/userclients/slides/vdo'),
+  SERVER_SLIDES_CLI_IMG: path.resolve('src/assets/userclients/slides/img'),
+
   SERVER_TEMP_IMG: path.resolve('src/assets/img'),
   SERVER_QUARENTENA: path.resolve('src/assets/quarentena'),
 
@@ -33,6 +39,11 @@ export const SYSTEM_PATHS = {
   IMAGENS_DEFAULT_FT: path.join(IMAGENS_BASE, 'defaults', 'ft'),
   IMAGENS_DEFAULT_LG: path.join(IMAGENS_BASE, 'defaults', 'lg'),
   IMAGENS_DEFAULT_PNL: path.join(IMAGENS_BASE, 'defaults', 'pnl'),
+
+  IMAGENS_SLIDES_DEF_VDO: path.join(IMAGENS_BASE, 'defaults', 'slides', 'vdo'),
+  IMAGENS_SLIDES_DEF_IMG: path.join(IMAGENS_BASE, 'defaults', 'slides', 'img'),
+  IMAGENS_SLIDES_CLI_VDO: path.join(IMAGENS_BASE, 'userclients', 'slides', 'vdo'),
+  IMAGENS_SLIDES_CLI_IMG: path.join(IMAGENS_BASE, 'userclients', 'slides', 'img'),
 
   IMAGENS_USERCLIENTS: path.join(IMAGENS_BASE, 'userclients'),
   IMAGENS_USERCLIENTS_FT: path.join(IMAGENS_BASE, 'userclients', 'ft'),

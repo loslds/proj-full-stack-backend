@@ -153,18 +153,20 @@ Revisão:
 
 ### slides
 
-Itens do carrossel da Home, por empresa. Registros hoje: 0.
+Itens do carrossel da Home: padrão do sistema, da empresa ou de um cliente dela. Atualizado em 2026-11-27. Registros: 3 de exemplo (ids 1 a 3).
 
 | Campo | Tipo | Nulo | Padrão | Chave | Papel |
 | --- | --- | --- | --- | --- | --- |
-| `id` | int unsigned | não | automático | PK | Número próprio do registro; nunca se perde. |
-| `id_empresas` | int unsigned | não | 0 | FK empresas | Empresa dona do registro (filtro do sistema). |
-| `id_midias` | int unsigned | não | 0 | FK midias | Tipo de mídia. |
-| `nome` | varchar(80) | não | '' |  | Título do item. |
-| `arquivo_video` | varchar(255) | não | '' |  | Arquivo do vídeo. |
+| `id` | int unsigned | não | automático | PK | 1 a 99 = padrão; os demais a partir de 100. |
+| `id_empresas` | int unsigned | não | 0 | FK empresas | Empresa dona (0 = padrão do sistema). |
+| `id_clientes` | int unsigned | não | 0 | FK clientes | Cliente da empresa (0 = nenhum). |
+| `nome` | varchar(80) | não | '' |  | Nome como foi digitado. |
+| `videos` | varchar(100) | não | '' |  | Nome do arquivo de vídeo, sem extensão. |
 | `url_video` | varchar(255) | não | '' |  | Endereço público do vídeo. |
-| `arquivo_imagem` | varchar(255) | não | '' |  | Arquivo da imagem. |
+| `conteudo_video` | longblob | sim | NULL |  | Conteúdo do vídeo (repõe as pastas). |
+| `imagens` | varchar(100) | não | '' |  | Nome do arquivo de imagem, sem extensão. |
 | `url_imagem` | varchar(255) | não | '' |  | Endereço público da imagem. |
+| `conteudo_imagem` | longblob | sim | NULL |  | Conteúdo da imagem. |
 | `descricao` | varchar(300) | não | '' |  | Texto exibido. |
 | `duracao_s` | tinyint unsigned | não | 15 |  | Segundos na tela (1 a 15). |
 | `ativo` | tinyint(1) | não | 1 |  | 1 = aparece no carrossel. |
@@ -176,6 +178,7 @@ Itens do carrossel da Home, por empresa. Registros hoje: 0.
 Revisão:
 
 - Não participa do login.
+- `nome` pode se repetir entre empresas e clientes.
 
 ## Nível 2: o cadastro (identidade)
 
@@ -473,23 +476,6 @@ Imagens do sistema. Registros hoje: 258.
 | `updatedBy` | int unsigned | sim | NULL |  | Auditoria: quem alterou por último. |
 | `updatedAt` | datetime | sim | CURRENT_TIMESTAMP |  | Auditoria: quando alterou. |
 | `path_dest` | varchar(255) | sim | NULL |  | Pasta de destino. |
-
-### midias
-
-Tipos de mídia do carrossel. Registros hoje: 3.
-
-| Campo | Tipo | Nulo | Padrão | Chave | Papel |
-| --- | --- | --- | --- | --- | --- |
-| `id` | int unsigned | não | automático | PK | Número próprio do registro; nunca se perde. |
-| `nome` | varchar(40) | não | - | único | Nome. |
-| `createdBy` | int unsigned | não | 0 |  | Auditoria: quem criou (0 = sistema). |
-| `createdAt` | datetime | sim | CURRENT_TIMESTAMP |  | Auditoria: quando criou. |
-| `updatedBy` | int unsigned | sim | NULL |  | Auditoria: quem alterou por último. |
-| `updatedAt` | datetime | sim | CURRENT_TIMESTAMP |  | Auditoria: quando alterou. |
-
-Revisão:
-
-- Sem linha `id = 0`, por decisão.
 
 ### modulos
 

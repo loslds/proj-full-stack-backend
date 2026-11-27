@@ -126,14 +126,25 @@ export class SlidesController {
   /** GET → Pesquisa combinada */
   async searchSlidesAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id, id_empresas, id_midias, ativo, nome } = req.query;
+      const { nome } = req.query;
+
+      // filtro numérico: valor inválido é recusado, nunca ignorado
+      const numero = (campo: string): number | undefined => {
+        const valor = req.query[campo];
+        if (valor === undefined) return undefined;
+
+        if (typeof valor !== 'string' || !/^\d+$/.test(valor)) {
+          throw new HttpException(400, `Filtro ${campo} inválido`);
+        }
+
+        return Number(valor);
+      };
 
       const slides = await this.slidesRepository.searchSlides({
-        id: id !== undefined ? Number(id) : undefined,
-        id_empresas:
-          id_empresas !== undefined ? Number(id_empresas) : undefined,
-        id_midias: id_midias !== undefined ? Number(id_midias) : undefined,
-        ativo: ativo !== undefined ? Number(ativo) : undefined,
+        id: numero('id'),
+        id_empresas: numero('id_empresas'),
+        id_clientes: numero('id_clientes'),
+        ativo: numero('ativo'),
         nome: nome !== undefined ? String(nome) : undefined
       });
 

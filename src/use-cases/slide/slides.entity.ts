@@ -13,11 +13,11 @@ import {
 } from 'typeorm';
 
 import { EmpresasEntity } from '../empresa/empresas.entity';
-import { MidiasEntity } from '../midia/midias.entity';
+import { ClientesEntity } from '../cliente/clientes.entity';
 
 @Entity('slides')
 @Index('idx_slides_id_empresas', ['id_empresas'])
-@Index('idx_slides_id_midias', ['id_midias'])
+@Index('idx_slides_id_clientes', ['id_clientes'])
 @Index('idx_slides_ativo', ['ativo'])
 export class SlidesEntity {
   @PrimaryGeneratedColumn({
@@ -26,7 +26,7 @@ export class SlidesEntity {
   })
   id: number;
 
-  // Empresa dona do slide (obrigatória).
+  // Empresa dona do slide. 0 = padrão do sistema (instalação).
   @Column({
     type: 'int',
     unsigned: true,
@@ -43,24 +43,24 @@ export class SlidesEntity {
   @JoinColumn({ name: 'id_empresas', foreignKeyConstraintName: 'fk_slides_empresas' })
   empresas: EmpresasEntity;
 
-  // Formato: 1 = Vídeo, 2 = Imagem, 3 = Vídeo e Imagem (tabela midias).
+  // Cliente (da mesma empresa) de quem é o slide. 0 = nenhum cliente.
   @Column({
     type: 'int',
     unsigned: true,
     nullable: false,
     default: 0
   })
-  id_midias: number;
+  id_clientes: number;
 
-  @ManyToOne(() => MidiasEntity, {
+  @ManyToOne(() => ClientesEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE'
   })
-  @JoinColumn({ name: 'id_midias', foreignKeyConstraintName: 'fk_slides_midias' })
-  midias: MidiasEntity;
+  @JoinColumn({ name: 'id_clientes', foreignKeyConstraintName: 'fk_slides_clientes' })
+  clientes: ClientesEntity;
 
-  // Nome para identificar o slide no Config.
+  // Nome como foi digitado; é o que aparece na tela.
   @Column({
     type: 'varchar',
     length: 80,
@@ -70,15 +70,15 @@ export class SlidesEntity {
   })
   nome: string;
 
-  // Vídeo vertical e o endereço servido.
+  // Nome do arquivo de vídeo, sem extensão ('' = não há vídeo).
   @Column({
     type: 'varchar',
-    length: 255,
+    length: 100,
     nullable: false,
     default: '',
     collation: 'utf8mb4_general_ci'
   })
-  arquivo_video: string;
+  videos: string;
 
   @Column({
     type: 'varchar',
@@ -89,15 +89,19 @@ export class SlidesEntity {
   })
   url_video: string;
 
-  // Imagem e o endereço servido.
+  // Conteúdo do vídeo: o banco é a fonte para repor os arquivos nas pastas.
+  @Column({ type: 'longblob', nullable: true, select: false })
+  conteudo_video?: Buffer;
+
+  // Nome do arquivo de imagem, sem extensão ('' = não há imagem).
   @Column({
     type: 'varchar',
-    length: 255,
+    length: 100,
     nullable: false,
     default: '',
     collation: 'utf8mb4_general_ci'
   })
-  arquivo_imagem: string;
+  imagens: string;
 
   @Column({
     type: 'varchar',
@@ -107,6 +111,9 @@ export class SlidesEntity {
     collation: 'utf8mb4_general_ci'
   })
   url_imagem: string;
+
+  @Column({ type: 'longblob', nullable: true, select: false })
+  conteudo_imagem?: Buffer;
 
   // Descrição do objeto, mostrada ao lado.
   @Column({

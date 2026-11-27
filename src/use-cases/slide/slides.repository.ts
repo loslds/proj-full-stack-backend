@@ -2,7 +2,6 @@
 import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
-  DeepPartial,
   FindOptionsWhere,
   FindOptionsOrder,
   Repository
@@ -10,8 +9,15 @@ import {
 
 import { SlidesEntity } from './slides.entity';
 import { EmpresasEntity } from '../empresa/empresas.entity';
+import { ClientesEntity } from '../cliente/clientes.entity';
 import { HttpException } from '../../exceptions/HttpException';
-import type { SlidesCreate } from './slides.dto';
+import {
+  SLIDE_ID_MAX_PADRAO,
+  slidesCreateSchema,
+  slidesUpdateSchema,
+  type SlidesCreate,
+  type SlidesUpdate
+} from './slides.dto';
 
 export class SlidesRepository {
   private repo: Repository<SlidesEntity>;
@@ -33,14 +39,21 @@ export class SlidesRepository {
     });
   }
 
+  /** Grava os dados do slide. Nasce desativado até receber vídeo ou imagem. */
   async createSlides(slides: SlidesCreate): Promise<SlidesEntity> {
-    await this.assertEmpresa(slides.id_empresas);
-    this.assertArquivos(slides);
+    // o parse descarta campos que só o sistema define (id, arquivos, conteúdo)
+    const dados = slidesCreateSchema.parse(slides);
+    const id_clientes = dados.id_clientes ?? 0;
+
+    await this.assertEmpresa(dados.id_empresas);
+    await this.assertCliente(id_clientes, dados.id_empresas);
 
     const data = this.repo.create({
-      ...slides,
-      createdBy: slides.createdBy ?? 0,
-      updatedBy: slides.updatedBy ?? 0
+      ...dados,
+      id_clientes,
+      ativo: 0,
+      createdBy: dados.createdBy ?? 0,
+      updatedBy: dados.updatedBy ?? 0
     });
 
     return this.repo.save(data);
@@ -56,7 +69,7 @@ export class SlidesRepository {
 
   async updateSlidesId(
     slidesId: number,
-    slides: DeepPartial<SlidesEntity>
+    slides: SlidesUpdate
   ): Promise<SlidesEntity> {
     this.validateId(slidesId);
 
@@ -68,26 +81,46 @@ export class SlidesRepository {
       throw new HttpException(404, `Slide com ID ${slidesId} não encontrado.`);
     }
 
+    const dados = slidesUpdateSchema.parse(slides);
     const data = this.repo.create({
       ...current,
-      ...slides,
+      ...dados,
       id: slidesId
     });
 
-    await this.assertEmpresa(data.id_empresas);
-    this.assertArquivos(data);
+    if (this.isPadrao(slidesId)) {
+      const mudouDono =
+        data.id_empresas !== current.id_empresas ||
+        data.id_clientes !== current.id_clientes;
+
+      if (mudouDono) {
+        throw new HttpException(409, 'Slide padrão não muda de empresa nem de cliente');
+      }
+    } else {
+      await this.assertEmpresa(data.id_empresas);
+      await this.assertCliente(data.id_clientes, data.id_empresas);
+    }
+
+    if (data.ativo === 1 && !data.videos && !data.imagens) {
+      throw new HttpException(400, 'Slide sem vídeo e sem imagem não pode ser ativado');
+    }
 
     return this.repo.save(data);
   }
 
   async deleteSlidesId(slidesId: number): Promise<boolean> {
-    await assertSemDependentes('slides', Number(slidesId));
     this.validateId(slidesId);
+
+    if (this.isPadrao(slidesId)) {
+      throw new HttpException(409, 'Slide padrão não é apagado; desative-o (ativo = 0)');
+    }
+
+    await assertSemDependentes('slides', slidesId);
 
     const result = await this.repo.delete(slidesId);
 
     if (result.affected === 0) {
-      throw new Error(`Slide com ID ${slidesId} não encontrado.`);
+      throw new HttpException(404, `Slide com ID ${slidesId} não encontrado.`);
     }
 
     return true;
@@ -99,7 +132,7 @@ export class SlidesRepository {
   async searchSlides(params: {
     id?: number;
     id_empresas?: number;
-    id_midias?: number;
+    id_clientes?: number;
     ativo?: number;
     nome?: string;
   }): Promise<SlidesEntity[]> {
@@ -117,9 +150,9 @@ export class SlidesRepository {
       });
     }
 
-    if (typeof params.id_midias === 'number') {
-      query.andWhere('slides.id_midias = :id_midias', {
-        id_midias: params.id_midias
+    if (typeof params.id_clientes === 'number') {
+      query.andWhere('slides.id_clientes = :id_clientes', {
+        id_clientes: params.id_clientes
       });
     }
 
@@ -152,34 +185,29 @@ export class SlidesRepository {
     }
   }
 
-  /** Os arquivos preenchidos precisam combinar com a mídia escolhida. */
-  private assertArquivos(slide: {
-    id_midias: number;
-    arquivo_video?: string;
-    arquivo_imagem?: string;
-  }): void {
-    const regras = [
-      ['vídeo', Boolean(slide.arquivo_video), [1, 3]],
-      ['imagem', Boolean(slide.arquivo_imagem), [2, 3]]
-    ] as const;
+  /** O cliente (se houver) precisa ser da mesma empresa e não estar arquivado. */
+  private async assertCliente(id_clientes: number, id_empresas: number): Promise<void> {
+    if (id_clientes === 0) return;
 
-    for (const [nome, preenchido, midias] of regras) {
-      const exigido = (midias as readonly number[]).includes(slide.id_midias);
+    const existe = await this.dataSource
+      .getRepository(ClientesEntity)
+      .exists({ where: { id: id_clientes, id_empresas, arquivado: 0 } });
 
-      if (exigido !== preenchido) {
-        throw new HttpException(
-          400,
-          exigido
-            ? `Informe o arquivo de ${nome} para esta mídia`
-            : `Esta mídia não aceita arquivo de ${nome}`
-        );
-      }
+    if (!existe) {
+      throw new HttpException(
+        400,
+        `Cliente ${id_clientes} não encontrado na empresa ${id_empresas}`
+      );
     }
   }
 
+  private isPadrao(id: number): boolean {
+    return id <= SLIDE_ID_MAX_PADRAO;
+  }
+
   private validateId(id: number): void {
-    if (typeof id !== 'number' || isNaN(id) || id <= 0) {
-      throw new Error('Invalid slidesId');
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new HttpException(400, 'ID do slide inválido');
     }
   }
 }
