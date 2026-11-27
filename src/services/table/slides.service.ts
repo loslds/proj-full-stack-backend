@@ -196,6 +196,11 @@ export const slidesService = {
 
     await this.restaurarDoBanco(resultado);
 
+    // listas detalhadas, como nas imagens: servem para acompanhar o desenvolvimento
+    for (const [nome, lista] of Object.entries(resultado)) {
+      imagensService.logLista(`SLIDES_${nome.toUpperCase()}`, lista);
+    }
+
     console.info(
       `[RESUMO][SLIDES] zips=${resultado.zips.length} | insert=${resultado.inseridos.length} | update=${resultado.atualizados.length} | quarentena=${resultado.quarentena.length} | restaurados=${resultado.restaurados.length} | erros=${resultado.erros.length}`
     );
