@@ -49,6 +49,17 @@ Mesmo modelo das imagens (`services/table/slides.service.ts`); roda a cada subid
 
 Janela simples: nome (pesquisa repetido e sugere outros), vídeo e/ou imagem, descrição e botão de enviar. O sistema forma o nome do arquivo (`sld_cli_vdo...` / `sld_cli_img...`): minúsculas, sem acentos, espaços e símbolos, mais um número automático.
 
+### Regras a mostrar na página de inclusão de slides
+
+Pedido da dona (2026-11-27), texto guardado como ela enviou:
+
+- Nomes: em minúsculas, com dois dígitos, de 01 a 99.
+- Vídeos: .mp4, até 20 MB. O sistema não confere a duração, então use vídeos de até 15 s.
+- Imagens: .jpg, .png ou .webp, até 5 MB.
+- Mesmo número: vdo01 e img01 formam um só slide.
+
+Ao montar a página, confirmar com ela: pelo desenho acima o usuário não nomeia arquivos (o sistema forma o nome e o número), então a primeira e a última regra valem para os ZIPs de instalação; e a janela pode conferir a duração no navegador, mudando a segunda.
+
 ## Estado
 
 Feito (2026-11-27): tabela, CRUD, pesquisa e carga por ZIP, testados na API com os exemplos. **Falta:** envio de arquivos, endpoint de sorteio e o frontend ler daqui. Não testado: criar slide de empresa/cliente com sucesso (não há empresa cadastrada).
