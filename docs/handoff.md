@@ -134,6 +134,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-11-27 (prévias extraídas) | Pasta `\\Jrbordados-pc\bkp\DIARIO` (avulsos): 3.723 prévias JPG extraídas para `C:\previas-bordados\diario`, todas com sucesso; originais só lidos. Script só na pasta temporária da sessão (não faz parte do sistema). | Dona escolher as imagens, renomear para `sld_def_imgNN.jpg` e montar o `sld_img_sys.zip`. |
 | 2026-11-27 (dez slides) | A pedido da dona, `sld_img_sys.zip` ganhou `sld_def_img04` a `13` (de `gr`, `x1`, `5`, `est`, `x4`, `x6`, `x5`, `x9`, `x12`, `x2`: sem nome nem marca), com textos em `slides.seed.ts`. O backend dela recarregou sozinho: 13 slides no banco, 14 arquivos nas pastas. | Dona revisar as escolhas e textos; Home ler `/api/slides`. |
 | 2026-11-27 (Home com slides) | Frontend `nova-ui`: `/nova-home` lê os 13 slides padrão (`useSlidesHome.ts`); `CarrosselBanner` aceita vídeo e imagem, com título, descrição e tempo por item. `tsc`, `eslint` e `build` ok; no navegador: troca a cada 15 s, pausa, continuar, vídeo e tela de celular. Não testados: erro de carregamento e "menos movimento". Commit local, sem push. | Dona ver a tela e ajustar; sorteio; Home antiga (`/`) segue sem slides. |
+| 2026-11-27 (relógio da Home) | **Dona:** trocar a cada 15 s; o mouse interrompe; parado por 30 s volta sozinho. Implementado no `CarrosselBanner` e conferido no navegador com relógio simulado. | - |
 
 ## Onde ainda mudar (2026-11-26)
 
