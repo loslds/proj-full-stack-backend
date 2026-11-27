@@ -62,7 +62,7 @@ Ao montar a página, confirmar com ela: pelo desenho acima o usuário não nomei
 
 ## Estado
 
-Feito (2026-11-27): tabela, CRUD, pesquisa e carga por ZIP, testados na API com os exemplos. **Falta:** envio de arquivos, endpoint de sorteio e o frontend ler daqui. Não testado: criar slide de empresa/cliente com sucesso (não há empresa cadastrada).
+Feito (2026-11-27): tabela, CRUD, pesquisa e carga por ZIP, testados na API com os exemplos. A Home piloto (`nova-ui`) já lê os slides padrão (`/nova-home`). **Falta:** envio de arquivos, endpoint de sorteio e escolher os slides pela empresa. Não testado: criar slide de empresa/cliente com sucesso (não há empresa cadastrada).
 
 ## Perguntas em aberto
 
