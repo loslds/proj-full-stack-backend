@@ -163,6 +163,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-12-10 (arquivos em install) | **Dona:** a Home fica onde estava; só os arquivos da instalação vão para `components/install`. Movidos `CardHlpInstall.tsx` e `useInstalacao.ts` (as três telas já estavam lá). |
 | 2026-12-10 (altura das janelas de abertura) | **Dona:** o conteúdo ultrapassava ou não chegava à borda de baixo da janela. As duas janelas agora têm a altura do conteúdo; na checagem só a lista rola, limitada à altura da tela. Medido no Firefox em 1366×500, 1280×720 e 1920×1080. |
 | 2026-12-10 (guardar o que saiu de uso) | **Dona:** foco no processo de instalação; **não apagar nada**; o que não é mais usado vai para `C:\repository\frontend-sgv` (fora dos projetos, só no PC dela), e o sistema continua funcionando. Movidos 8 arquivos da Home antiga; rota `/home-ant` retirada; lista em `proj-full-stack-frontend/docs/arquivos-guardados.md`. tsc e build OK. **A confirmar:** levar também os outros arquivos sem uso hoje (telas de cadastro, tabelas, módulos e layouts ainda sem rota). |
+| 2026-12-10 (limpar o índice) | **Dona:** manter as telas antigas no projeto (olhando para elas lembra logo, título e botões) e **limpar o índice**. `routeList.tsx` ficou só com os endereços em uso, sem linhas comentadas; `/nova-home` retirado (a Home é `/`). Nenhuma tela movida ou apagada. Oferecido: catálogo das telas antigas. |
 
 ## Onde ainda mudar (2026-11-26)
 
