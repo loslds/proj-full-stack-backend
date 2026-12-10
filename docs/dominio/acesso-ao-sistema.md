@@ -93,7 +93,7 @@ Funcionamento: a página começa na etapa 0 (limpa ou já editada). Ao clicar em
 - `inctable` / `alttable` / `exctable`: incluir, alterar, excluir.
 - [código] `BarMenuConfig.tsx` zera todas ao trocar de tabela e liga `regtable` (+ `vistable` ou `filttable`) ao escolher a ação; `Config.tsx` reage a elas.
 - O modal `CardHlpStateContextPage.tsx` é **só de desenvolvimento** (controle do dono); não vai para produção. Por isso mostrar `senha` e tokens ali não é problema, desde que o modal saia do build final.
-- **O módulo Config só é exibido** com a **chave-mestre** ou para um `users` cadastrado com **alto acesso** (administrador). Os demais módulos seguem `permissoes` (módulo + cargo + ação).
+- **O módulo Config só abre com a chave-mestre** (nem o Administrador da empresa; decisão de 2026-12-10). Os demais módulos seguem `permissoes` (módulo + cargo + ação); a chave-mestre abre todos.
 - Login e inicialização por aquisição do produto ficam **para o fim**, depois de refazer Cadastros e depurar.
 
 ## Verificado no código

@@ -39,8 +39,10 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 
 ## Usuário da instalação
 
-O primeiro usuário é o Administrador. Ao gravar a tela Usuário, o servidor grava `users`, `chaves` (identificador, senha e PIN em hash) e `acessos.permissoes` com todos os módulos de `modulos` (cargo Administrador, ação de nível 5), sem escolha na tela. O ponto final do nome de alguns módulos ("Visitante.", "Recepção.") não vai para a permissão.
+O primeiro usuário é o Administrador. Ao gravar a tela Usuário, o servidor grava `users`, `chaves` (identificador, senha e PIN em hash) e `acessos.permissoes` com todos os módulos de `modulos` menos o Config (cargo Administrador, ação de nível 5), sem escolha na tela. O ponto final do nome de alguns módulos ("Visitante.", "Recepção.") não vai para a permissão.
 
 ## Senha x chave master no menu
 
-Logado com senha: módulos conforme `acessos.permissoes`; o Config exige nível 5. Chave master: só o Config e a Instalação (primeiro cadastro e correção de dados), também depois de concluída. A master abre com um usuário de nível menor logado; com Administrador logado fica bloqueada. As rotas e a API ainda não conferem permissão.
+A chave master está acima de tudo: entra em qualquer módulo ou página, a qualquer hora (com usuário logado, cadastro incompleto ou erro no banco). O **Config é só dela**, nem o Administrador da empresa entra, porque mostra todos os registros e futuramente a instalação; sem a master, o endereço `/modulos/config` volta para a Home. A master é dada só a quem conhece o funcionamento do sistema; o que o Administrador da empresa precisar ver (relatório, auditoria) é entregue a pedido.
+
+Com senha (`logado`/`auth`): módulos conforme `acessos.permissoes`, nunca o Config. A API ainda não confere permissão.

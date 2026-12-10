@@ -2,7 +2,7 @@
 //
 // O usuário da instalação é o Administrador: recebe em `acessos.permissoes`
 // todos os módulos, com o maior cargo e a maior ação, sem escolher nada na
-// tela. Os nomes, a cor e o nível vêm das tabelas de apoio.
+// tela. O Config fica de fora: está acima dos módulos, só a chave-master abre. Os nomes, a cor e o nível vêm das tabelas de apoio.
 
 import { EntityManager } from 'typeorm';
 
@@ -11,7 +11,7 @@ import { HttpException } from '../../exceptions/HttpException';
 export async function darAcessoTotal(m: EntityManager, id_users: number): Promise<void> {
   const [cargo] = await m.query("SELECT nome FROM cargos WHERE nome = 'Administrador' LIMIT 1");
   const [acao] = await m.query('SELECT abrev, cor, nivel FROM acoes WHERE nivel = 5 LIMIT 1');
-  const modulos: { nome: string }[] = await m.query('SELECT nome FROM modulos WHERE id > 0 ORDER BY id');
+  const modulos: { nome: string }[] = await m.query("SELECT nome FROM modulos WHERE id > 0 AND nome <> 'Config' ORDER BY id");
   if (!cargo || !acao || !modulos.length) {
     throw new HttpException(500, 'Faltam dados em cargos, ações ou módulos');
   }
