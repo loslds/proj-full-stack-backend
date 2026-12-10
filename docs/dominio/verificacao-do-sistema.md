@@ -23,7 +23,7 @@ Regra da dona do produto (2026-11-25).
 | 3 | ✅ `systablesService.sync` grava nome e quantidade |
 | 4 | ❌ `chkdb` indica só se a tabela existe; erros de criação ou seed não o afetam |
 | 5 | ⚠️ o console lista as contagens e as etapas com erro; não há resumo final de aprovado ou reprovado |
-| 6 | ⚠️ `Home.tsx` consulta `/api/system/health` e usa `initialized`; falta o relatório (`HomeNova` não verificado) |
+| 6 | ⚠️ (2026-12-10) a Home nova (`useVerificacao.ts`) consulta `/api/system/health` e bloqueia o uso se o servidor não responder ou faltar tabela; mostra os problemas e "Verificar de novo". Com erro, só o Config abre, com a chave-master. Falta o relatório detalhado e considerar o `chkdb` por tabela |
 | 7 | ❌ o servidor sobe mesmo com erros ("Health check apenas informativo"); nenhuma rota é bloqueada |
 
 Atenção: com `synchronize: true`, as tabelas são criadas pelas entidades antes dos services; erros no `create()` de um service ficam escondidos.
