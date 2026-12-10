@@ -179,6 +179,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-12-10 (avatar no cabeçalho) | **Dona:** logado, o avatar aparece ao lado do tema em todas as páginas (`AvatarLogado`, nos três cabeçalhos). **Como seguimos:** refazer módulo por módulo, junto com a checagem de permissão no servidor, começando pelo Config. |
 | 2026-12-10 (correção do login) | **Dona testou:** Visitante apagado depois do login. Causa: o controller do login não enviava `permissoes` (o teste no navegador usava resposta simulada). Corrigido em `auth.controller.ts` e conferido pela resposta do controller numa cópia do banco. |
 | 2026-12-10 (Visitante público) | **Dona:** o Visitante não é bloqueado; é para quem quer saber o que a empresa faz. Aberto sem login; continua fechado com instalação incompleta ou erro na verificação (menos para a master). |
+| 2026-12-10 (push e merge) | **A pedido da dona:** push e merge. Backend `set_bd` → `main` (commit de merge); frontend `nova-ui` → `main` e `develop` (avanço direto, estavam iguais). Fora do commit, como antes: arquivos de imagens/ZIPs que o sistema apaga e recria, e `tsconfig.app.tsbuildinfo`. | **Retomar:** o que o Visitante deve mostrar; refazer o Config (listar botões e imagens antes); conferir permissão na API; seguir módulo por módulo. |
 
 ## Onde ainda mudar (2026-11-26)
 
