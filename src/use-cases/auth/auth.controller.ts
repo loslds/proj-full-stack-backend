@@ -97,6 +97,7 @@ export class AuthController {
         token: r.token,
         usuario: r.usuario,
         empresa: r.empresa,
+        permissoes: r.permissoes,
         id_login: r.id_login
       });
     } catch (err) {
