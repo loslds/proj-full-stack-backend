@@ -144,6 +144,7 @@ export class SlidesController {
         id: numero('id'),
         id_empresas: numero('id_empresas'),
         id_clientes: numero('id_clientes'),
+        id_consumidores: numero('id_consumidores'),
         ativo: numero('ativo'),
         nome: nome !== undefined ? String(nome) : undefined
       });

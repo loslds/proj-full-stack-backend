@@ -14,10 +14,12 @@ import {
 
 import { EmpresasEntity } from '../empresa/empresas.entity';
 import { ClientesEntity } from '../cliente/clientes.entity';
+import { ConsumidoresEntity } from '../consumidor/consumidores.entity';
 
 @Entity('slides')
 @Index('idx_slides_id_empresas', ['id_empresas'])
 @Index('idx_slides_id_clientes', ['id_clientes'])
+@Index('idx_slides_id_consumidores', ['id_consumidores'])
 @Index('idx_slides_ativo', ['ativo'])
 export class SlidesEntity {
   @PrimaryGeneratedColumn({
@@ -59,6 +61,24 @@ export class SlidesEntity {
   })
   @JoinColumn({ name: 'id_clientes', foreignKeyConstraintName: 'fk_slides_clientes' })
   clientes: ClientesEntity;
+
+  // Consumidor de quem é o slide. 0 = nenhum. Nunca junto com id_clientes:
+  // quando o consumidor vira cliente, o slide passa para id_clientes.
+  @Column({
+    type: 'int',
+    unsigned: true,
+    nullable: false,
+    default: 0
+  })
+  id_consumidores: number;
+
+  @ManyToOne(() => ConsumidoresEntity, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+    onUpdate: 'CASCADE'
+  })
+  @JoinColumn({ name: 'id_consumidores', foreignKeyConstraintName: 'fk_slides_consumidores' })
+  consumidores: ConsumidoresEntity;
 
   // Nome como foi digitado; é o que aparece na tela.
   @Column({

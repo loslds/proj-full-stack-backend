@@ -24,6 +24,9 @@ export const slidesCreateSchema = z.object({
   // 0 ou ausente = slide sem cliente
   id_clientes: z.number().int().nonnegative().optional(),
 
+  // 0 ou ausente = slide sem consumidor
+  id_consumidores: z.number().int().nonnegative().optional(),
+
   nome: z
     .string()
     .trim()

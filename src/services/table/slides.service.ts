@@ -82,6 +82,8 @@ export const slidesService = {
 
         id_clientes INT UNSIGNED NOT NULL DEFAULT 0,
 
+        id_consumidores INT UNSIGNED NOT NULL DEFAULT 0,
+
         nome VARCHAR(80)
           NOT NULL
           DEFAULT ''
@@ -130,6 +132,7 @@ export const slidesService = {
 
         INDEX idx_slides_id_empresas (id_empresas),
         INDEX idx_slides_id_clientes (id_clientes),
+        INDEX idx_slides_id_consumidores (id_consumidores),
         INDEX idx_slides_ativo (ativo),
 
         CONSTRAINT fk_slides_empresas
@@ -141,6 +144,12 @@ export const slidesService = {
         CONSTRAINT fk_slides_clientes
           FOREIGN KEY (id_clientes)
           REFERENCES clientes(id)
+          ON DELETE RESTRICT
+          ON UPDATE CASCADE,
+
+        CONSTRAINT fk_slides_consumidores
+          FOREIGN KEY (id_consumidores)
+          REFERENCES consumidores(id)
           ON DELETE RESTRICT
           ON UPDATE CASCADE
       )

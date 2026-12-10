@@ -10,6 +10,7 @@ import {
 import { SlidesEntity } from './slides.entity';
 import { EmpresasEntity } from '../empresa/empresas.entity';
 import { ClientesEntity } from '../cliente/clientes.entity';
+import { ConsumidoresEntity } from '../consumidor/consumidores.entity';
 import { HttpException } from '../../exceptions/HttpException';
 import {
   SLIDE_ID_MAX_PADRAO,
@@ -47,10 +48,13 @@ export class SlidesRepository {
 
     await this.assertEmpresa(dados.id_empresas);
     await this.assertCliente(id_clientes, dados.id_empresas);
+    const id_consumidores = dados.id_consumidores ?? 0;
+    await this.assertConsumidor(id_consumidores, id_clientes, dados.id_empresas);
 
     const data = this.repo.create({
       ...dados,
       id_clientes,
+      id_consumidores,
       ativo: 0,
       createdBy: dados.createdBy ?? 0,
       updatedBy: dados.updatedBy ?? 0
@@ -91,14 +95,16 @@ export class SlidesRepository {
     if (this.isPadrao(slidesId)) {
       const mudouDono =
         data.id_empresas !== current.id_empresas ||
-        data.id_clientes !== current.id_clientes;
+        data.id_clientes !== current.id_clientes ||
+        data.id_consumidores !== current.id_consumidores;
 
       if (mudouDono) {
-        throw new HttpException(409, 'Slide padrão não muda de empresa nem de cliente');
+        throw new HttpException(409, 'Slide padrão não muda de empresa nem de cliente ou consumidor');
       }
     } else {
       await this.assertEmpresa(data.id_empresas);
       await this.assertCliente(data.id_clientes, data.id_empresas);
+      await this.assertConsumidor(data.id_consumidores, data.id_clientes, data.id_empresas);
     }
 
     if (data.ativo === 1 && !data.videos && !data.imagens) {
@@ -133,6 +139,7 @@ export class SlidesRepository {
     id?: number;
     id_empresas?: number;
     id_clientes?: number;
+    id_consumidores?: number;
     ativo?: number;
     nome?: string;
   }): Promise<SlidesEntity[]> {
@@ -153,6 +160,12 @@ export class SlidesRepository {
     if (typeof params.id_clientes === 'number') {
       query.andWhere('slides.id_clientes = :id_clientes', {
         id_clientes: params.id_clientes
+      });
+    }
+
+    if (typeof params.id_consumidores === 'number') {
+      query.andWhere('slides.id_consumidores = :id_consumidores', {
+        id_consumidores: params.id_consumidores
       });
     }
 
@@ -197,6 +210,30 @@ export class SlidesRepository {
       throw new HttpException(
         400,
         `Cliente ${id_clientes} não encontrado na empresa ${id_empresas}`
+      );
+    }
+  }
+
+  /** O consumidor (se houver) é da mesma empresa, não arquivado e sem cliente junto. */
+  private async assertConsumidor(
+    id_consumidores: number,
+    id_clientes: number,
+    id_empresas: number
+  ): Promise<void> {
+    if (id_consumidores === 0) return;
+
+    if (id_clientes > 0) {
+      throw new HttpException(400, 'Informe cliente ou consumidor, não os dois');
+    }
+
+    const existe = await this.dataSource
+      .getRepository(ConsumidoresEntity)
+      .exists({ where: { id: id_consumidores, id_empresas, arquivado: 0 } });
+
+    if (!existe) {
+      throw new HttpException(
+        400,
+        `Consumidor ${id_consumidores} não encontrado na empresa ${id_empresas}`
       );
     }
   }

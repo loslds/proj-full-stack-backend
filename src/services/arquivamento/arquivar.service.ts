@@ -139,6 +139,14 @@ export async function arquivarRegistro(params: ArquivarParams) {
       }
     }
 
+    // Consumidor que vira cliente leva os seus slides junto.
+    if (tabela === 'consumidores' && tab_destino === 'clientes') {
+      await manager.query(
+        'UPDATE slides SET id_consumidores = 0, id_clientes = ? WHERE id_consumidores = ?',
+        [id_destino, id]
+      );
+    }
+
     await manager.query(`UPDATE ${tabela} SET arquivado = 1 WHERE id = ?`, [id]);
 
     await manager.query(

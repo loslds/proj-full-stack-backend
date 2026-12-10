@@ -21,6 +21,7 @@ Substitui os itens 2 e 6 acima e a tabela `midias` (eliminada em 2026-11-27): o 
 | `id` | 1 a 99 reservados aos padrão; os demais a partir de 100 |
 | `id_empresas` | empresa dona, FK `empresas`; 0 = padrão do sistema |
 | `id_clientes` | cliente da mesma empresa, FK `clientes`; 0 = nenhum |
+| `id_consumidores` | consumidor da mesma empresa, FK `consumidores`; 0 = nenhum; nunca junto com `id_clientes`. Na troca consumidor → cliente o slide passa para `id_clientes` |
 | `nome` | como foi digitado; pode repetir entre empresas e clientes |
 | `videos`, `url_video`, `conteudo_video` | vídeo; vazio se não houver |
 | `imagens`, `url_imagem`, `conteudo_imagem` | imagem; vazio se não houver |
@@ -36,7 +37,7 @@ Mesmo modelo das imagens (`services/table/slides.service.ts`); roda a cada subid
 - Nomes: `sld_def_vdoNN.mp4` (até 20 MB) e `sld_def_imgNN.jpg|png|webp` (até 5 MB), `NN` de 01 a 99. O número é o `id`; o mesmo número une vídeo e imagem num slide. Inválido vai para `src/assets/quarentena`.
 - Com ZIP: insere o slide ou atualiza só o arquivo (nome e descrição do banco são mantidos). Textos iniciais em `seed/slides.seed.ts`.
 - Sempre: as pastas `defaults/slides/{vdo,img}` e `userclients/slides/{vdo,img}`, em `src/assets` e `C:/imagens-sgv`, são limpas e repostas a partir do banco.
-- Os ZIPs atuais são só exemplos de teste.
+- Slide 1 (padrão, 2026-12-10): vídeo de 14,6 s montado com as imagens padrão 04 a 13. Os slides 2 e 3 ainda são exemplos de teste.
 
 ## API (`/api/slides`)
 

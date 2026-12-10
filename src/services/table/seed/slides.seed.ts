@@ -11,7 +11,7 @@ type SlidesSeedType = {
 };
 
 export const slidesSeed: SlidesSeedType[] = [
-  { id: 1, nome: 'Exemplo de vídeo', descricao: 'Slide padrão de exemplo, só com vídeo.' },
+  { id: 1, nome: 'Nossos bordados', descricao: 'Alguns exemplos de desenhos bordados.' },
   { id: 2, nome: 'Exemplo de imagem', descricao: 'Slide padrão de exemplo, só com imagem.' },
   { id: 3, nome: 'Exemplo de vídeo e imagem', descricao: 'Slide padrão de exemplo, com vídeo e imagem.' },
   { id: 4, nome: 'Gratidão', descricao: 'Palavra bordada com coração.' },
