@@ -6,6 +6,7 @@ import { Router } from "express";
 import { indexGridRoute } from "./indexGridRoute";
 
 import { systemRoutes } from "./systemRoutes";
+import { instalacaoRoutes } from "./instalacaoRoutes";
 import { authRoute } from "../use-cases/auth";
 import { pessoasRoutes } from "../use-cases/pessoa";
 import { empresasRoutes } from "../use-cases/empresa";
@@ -41,6 +42,8 @@ const indexRoute = Router();
 // rotas do sistema
 
 indexRoute.use("/system", systemRoutes);
+// primeiro cadastro (exige a senha-master)
+indexRoute.use("/instalacao", instalacaoRoutes);
 // autenticação
 indexRoute.use("/auth", authRoute);
 // arquivos para os módulos do sistema
