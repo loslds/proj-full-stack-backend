@@ -160,6 +160,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-12-10 (ajuda da Home) | **Dona:** o item de ajuda do menu deve abrir o arquivo de ajuda da Home. Agora abre `cards/CardHlpHomePage.tsx` numa janela. Testado no Firefox. O texto é o antigo, ainda não revisado (erros de escrita; não fala da Instalação). |
 | 2026-12-10 (ajuda da Instalação) | **Dona:** fazer uma `CardHlpInstall` explicando o procedimento para o sistema começar a funcionar. Criada (`cards/CardHlpInstall.tsx`); abre no menu da Home incompleta ("Como instalar") e na "Ajuda da Instalação" das três telas. Botão de fechar das ajudas não recarrega a página (perderia a master). **Pendente:** revisão do texto da `CardHlpHomePage` (proposta enviada na conversa, aguarda o OK da dona). |
 | 2026-12-10 (texto da ajuda da Home) | **Dona:** pode trocar o texto; **esta não será a página do login geral, é somente a entrada (login) para a instalação.** `CardHlpHomePage` reescrita: síntese, acesso com a senha-master para instalar e remissão a "Como instalar"; saiu o texto de login geral e de resgate. Substitui a pendência da linha anterior. **A confirmar:** se o item "Login" do menu da Home sai, e onde ficará o login geral. |
+| 2026-12-10 (arquivos em install) | **Dona:** a Home fica onde estava; só os arquivos da instalação vão para `components/install`. Movidos `CardHlpInstall.tsx` e `useInstalacao.ts` (as três telas já estavam lá). |
 
 ## Onde ainda mudar (2026-11-26)
 
