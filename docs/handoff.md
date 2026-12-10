@@ -178,6 +178,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-12-10 (Config só master) | **Dona:** master entra em qualquer módulo/página a qualquer hora; o Config é instância acima dos módulos e nem o Administrador entra. Substitui a linha anterior no que diz respeito ao Config e ao bloqueio da master: Shift+Delete nunca bloqueia; master ignora cadastro incompleto e erro; `/modulos/config` protegido (`SoMaster`); permissões do Administrador (usuário 1 regravado) sem Config. Testado no Firefox. **Falta:** API conferir permissão. |
 | 2026-12-10 (avatar no cabeçalho) | **Dona:** logado, o avatar aparece ao lado do tema em todas as páginas (`AvatarLogado`, nos três cabeçalhos). **Como seguimos:** refazer módulo por módulo, junto com a checagem de permissão no servidor, começando pelo Config. |
 | 2026-12-10 (correção do login) | **Dona testou:** Visitante apagado depois do login. Causa: o controller do login não enviava `permissoes` (o teste no navegador usava resposta simulada). Corrigido em `auth.controller.ts` e conferido pela resposta do controller numa cópia do banco. |
+| 2026-12-10 (Visitante público) | **Dona:** o Visitante não é bloqueado; é para quem quer saber o que a empresa faz. Aberto sem login; continua fechado com instalação incompleta ou erro na verificação (menos para a master). |
 
 ## Onde ainda mudar (2026-11-26)
 
