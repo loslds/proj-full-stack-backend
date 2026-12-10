@@ -36,7 +36,7 @@ export type ResultadoLogin =
       ok: true;
       token: string;
       usuario: { id: number; id_cadastros: number; nome: string };
-      empresa: { id: number; nome: string; fantasy: string };
+      empresa: { id: number; nome: string; fantasy: string; logo: string };
       id_login: number;
     }
   | Falha;
@@ -239,11 +239,20 @@ export async function loginUsuario(entrada: {
     );
     const [empresa] = await manager.query('SELECT id, nome, fantasy FROM empresas WHERE id = ?', [id_empresas]);
 
+    // logo do cadastro da própria empresa (o cadastro sem papel); '' = não tem
+    const [logo] = await manager.query(
+      `SELECT i.svg FROM cadastros cd JOIN imagens i ON i.id = cd.id_imagens
+        WHERE cd.id_empresas = ? AND cd.id_imagens > 0 AND cd.id_visitantes = 0 AND cd.id_consumidores = 0
+          AND cd.id_clientes = 0 AND cd.id_fornecedores = 0 AND cd.id_funcionarios = 0
+        ORDER BY cd.id LIMIT 1`,
+      [id_empresas]
+    );
+
     return {
       ok: true,
       token,
       usuario: { id: u.id, id_cadastros: u.id_cadastros, nome: pessoa?.fantasy ?? identificador },
-      empresa: { id: empresa.id, nome: empresa.nome, fantasy: empresa.fantasy },
+      empresa: { id: empresa.id, nome: empresa.nome, fantasy: empresa.fantasy, logo: logo?.svg ?? '' },
       id_login: reg.insertId
     };
   });
