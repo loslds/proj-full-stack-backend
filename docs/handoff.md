@@ -181,6 +181,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-12-10 (Visitante público) | **Dona:** o Visitante não é bloqueado; é para quem quer saber o que a empresa faz. Aberto sem login; continua fechado com instalação incompleta ou erro na verificação (menos para a master). |
 | 2026-12-10 (push e merge) | **A pedido da dona:** push e merge. Backend `set_bd` → `main` (commit de merge); frontend `nova-ui` → `main` e `develop` (avanço direto, estavam iguais). Fora do commit, como antes: arquivos de imagens/ZIPs que o sistema apaga e recria, e `tsconfig.app.tsbuildinfo`. | **Retomar:** o que o Visitante deve mostrar; refazer o Config (listar botões e imagens antes); conferir permissão na API; seguir módulo por módulo. |
 | 2026-12-10 (regra: backup) | **Regra de ouro da dona:** backup do banco toda vez que um terminal fechar. Script `scripts/backup-banco.js` (grava em `D:\bck-proj-sgv_db`) e hook `SessionEnd` do Claude Code. Primeiro backup conferido restaurando numa cópia. |
+| 2026-12-10 (dever de casa completo) | **A pedido da dona:** push e merge também da regra do backup (backend `set_bd` → `main`; frontend `nova-ui` → `main` e `develop`). | **Retomar:** o que o Visitante deve mostrar; listar botões e imagens do Config e refazê-lo; permissão na API; conferir se o backup automático disparou ao fechar o Claude Code. |
 
 ## Onde ainda mudar (2026-11-26)
 
