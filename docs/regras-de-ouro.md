@@ -40,3 +40,11 @@ Leitura obrigatória antes de alterar o backend. **NUNCA** e **SEMPRE** não tê
 
 - `synchronize: true` altera o schema ao subir. Renomear/remover coluna pode perder dados; confira antes e avise o usuário.
 - `ensureSystemReady` roda a cada start e pode mexer em imagens/pasta pública.
+
+## Backup do banco (regra da dona, 2026-12-10)
+
+**SEMPRE** que um terminal de trabalho for fechado, faça o backup do banco em `D:\bck-proj-sgv_db`: `node scripts/backup-banco.js`.
+
+- Ao fechar a sessão do Claude Code em `C:\repository`, o backup roda sozinho (hook `SessionEnd` em `C:\repository\.claude\settings.json`).
+- Fechar só o terminal do `yarn dev`, ou desligar o PC, **não** dispara o hook: rode o comando antes.
+- Backups antigos **NUNCA** são apagados automaticamente. Falhas ficam em `D:\bck-proj-sgv_db\falhas.log`.
