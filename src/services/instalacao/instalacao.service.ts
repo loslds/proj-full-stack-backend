@@ -35,7 +35,7 @@ export const empresaSchema = z.object({
   nome,
   fantasy: fantasia,
   documento: z.string().trim().min(1, 'Informe o CPF ou CNPJ').max(18),
-  email: z.string().trim().email('E-mail inválido').max(120),
+  email: z.string().trim().toLowerCase().email('E-mail inválido').max(120),
   ...contato
 });
 
@@ -43,7 +43,7 @@ export const responsavelSchema = z.object({
   nome,
   fantasy: fantasia,
   documento: texto(14),
-  email: z.union([z.literal(''), z.string().trim().email('E-mail inválido').max(120)]).default(''),
+  email: z.union([z.literal(''), z.string().trim().toLowerCase().email('E-mail inválido').max(120)]).default(''),
   ...contato
 });
 
@@ -268,7 +268,8 @@ export async function consultarCadastroInicial() {
     const doc = await umaLinha(m, 'SELECT cpf, cnpj FROM docs WHERE id_cadastros = ? LIMIT 1', [c.id]);
     const cidade = await umaLinha(m, 'SELECT id_estados FROM cidades WHERE id = ?', [c.id_cidades]);
     return {
-      celular: String(fone?.fone_celular ?? '').replace(/^55/, ''),
+      // Brasil sem o 55; outro país volta com "+", como a tela envia
+      celular: String(fone?.fone_celular ?? '').replace(/^(?!55)(\d)/, '+$1').replace(/^55/, ''),
       tem_whatsapp: Number(fone?.tem_whatsapp) === 1,
       email: email?.email ?? '',
       documento: doc?.cpf ?? doc?.cnpj ?? '',

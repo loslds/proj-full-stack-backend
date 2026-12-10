@@ -8,6 +8,7 @@ import { indexGridRoute } from "./indexGridRoute";
 import { systemRoutes } from "./systemRoutes";
 import { instalacaoRoutes } from "./instalacaoRoutes";
 import { authRoute } from "../use-cases/auth";
+import { paisesRoutes } from "./paisesRoutes";
 import { pessoasRoutes } from "../use-cases/pessoa";
 import { empresasRoutes } from "../use-cases/empresa";
 import { arquivadosRoutes } from "../use-cases/arquivado";
@@ -46,6 +47,7 @@ indexRoute.use("/system", systemRoutes);
 indexRoute.use("/instalacao", instalacaoRoutes);
 // autenticação
 indexRoute.use("/auth", authRoute);
+indexRoute.use("/paises", paisesRoutes);
 // arquivos para os módulos do sistema
 indexRoute.use("/pessoas", pessoasRoutes);
 indexRoute.use("/estados", estadosRoutes);
