@@ -35,7 +35,8 @@ export type ResultadoLogin =
   | {
       ok: true;
       token: string;
-      usuario: { id: number; id_cadastros: number };
+      usuario: { id: number; id_cadastros: number; nome: string };
+      empresa: { id: number; nome: string; fantasy: string };
       id_login: number;
     }
   | Falha;
@@ -47,6 +48,11 @@ const falha = (
 ): Falha => ({ ok: false, status, message, ...extra });
 
 const minutosAte = (segundos: number) => Math.max(1, Math.ceil(segundos / 60));
+
+/** Empresas para a tela de login escolher: só o id e o nome fantasia. */
+export function empresasDoLogin(): Promise<{ id: number; fantasy: string }[]> {
+  return AppDataSource.query('SELECT id, fantasy FROM empresas WHERE id > 0 ORDER BY fantasy');
+}
 
 export async function loginUsuario(entrada: {
   id_empresas?: unknown;
@@ -225,10 +231,19 @@ export async function loginUsuario(entrada: {
       { expiresIn: '8h' }
     );
 
+    // nomes para a tela mostrar quem entrou e em qual empresa
+    const [pessoa] = await manager.query(
+      `SELECT f.fantasy FROM cadastros cd JOIN funcionarios f ON f.id = cd.id_funcionarios
+        WHERE cd.id = ? AND cd.id_funcionarios > 0`,
+      [u.id_cadastros]
+    );
+    const [empresa] = await manager.query('SELECT id, nome, fantasy FROM empresas WHERE id = ?', [id_empresas]);
+
     return {
       ok: true,
       token,
-      usuario: { id: u.id, id_cadastros: u.id_cadastros },
+      usuario: { id: u.id, id_cadastros: u.id_cadastros, nome: pessoa?.fantasy ?? identificador },
+      empresa: { id: empresa.id, nome: empresa.nome, fantasy: empresa.fantasy },
       id_login: reg.insertId
     };
   });

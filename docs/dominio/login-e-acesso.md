@@ -22,6 +22,8 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 - [código] `ContextAcesso.ts` tem flags de tela (`logado`, `chvkey`, `inctable`…), tokens (`auth`, `auth_admin`) e já tem `id_emp`, `id_cli`, `id_con`, `id_for`, `id_fun`, `id_user`, `id_logo_emp`, `id_img_user`.
 - [código] Resgate hoje usa **perguntas secretas** (`pergsresps`); não há envio de e-mail/WhatsApp.
 
+- [código, 2026-12-10] A tela de acesso é `components/install/LoginInst.tsx` (`/login-inst`), ligada a `GET /api/auth/empresas` e `POST /api/auth/login`. `Login.tsx` está fora do índice.
+
 ## Lacunas abertas
 
 1. **Master**: é só suporte (acesso total) ou também uma **autorização** que o usuário digita para liberar uma rotina? Master e Setores são formas paralelas?

@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken";
 
 import { getDailyJwtSecret } from "../../utils/dailyKey";
 import { logoutUsuario } from "../../services/acesso/logout.service";
-import { loginUsuario } from "../../services/acesso/login.service";
+import { empresasDoLogin, loginUsuario } from "../../services/acesso/login.service";
 import { validateMasterInput } from "../../utils/masterKeyValidator";
 
 type MasterBody = { masterKey?: unknown };
@@ -68,7 +68,17 @@ export class AuthController {
     }
   };
 
-  /** POST /auth/login -> { identificador, senha } */
+  /** GET /auth/empresas -> lista para a tela de login (sem dados sensíveis) */
+  empresas = async (_req: Request, res: Response) => {
+    try {
+      return res.status(200).json({ success: true, empresas: await empresasDoLogin() });
+    } catch (err) {
+      console.error("Erro ao listar empresas do login:", err);
+      return res.status(500).json({ success: false, message: "Erro interno do servidor." });
+    }
+  };
+
+  /** POST /auth/login -> { id_empresas, identificador, senha, modo } */
   login = async (req: Request, res: Response) => {
     try {
       const r = await loginUsuario(req.body ?? {});
@@ -86,6 +96,7 @@ export class AuthController {
         success: true,
         token: r.token,
         usuario: r.usuario,
+        empresa: r.empresa,
         id_login: r.id_login
       });
     } catch (err) {
