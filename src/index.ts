@@ -54,6 +54,8 @@ app.use(
   })
 );
 
+// a instalação envia o logo da empresa: aceita um corpo maior
+app.use("/api/instalacao", express.json({ limit: "2mb" }));
 app.use(express.json());
 
 // ==================================================

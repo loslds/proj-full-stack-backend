@@ -15,6 +15,7 @@ import { foneParaGravar, soDigitos } from '../../helpers/telefone';
 import { hashSenha } from '../../helpers/senha';
 import { travarEmpresa } from '../cadastro/regrasCadastro';
 import { assertDocumentosLivres } from '../cadastro/unicidade';
+import { conferirLogo, copiarLogo, gravarLogo } from './logoEmpresa';
 
 const texto = (max: number) => z.string().trim().max(max).default('');
 const nome = z.string().trim().min(3, 'Nome: ao menos 3 letras').max(60);
@@ -22,6 +23,8 @@ const fantasia = z.string().trim().min(2, 'Nome fantasia ou apelido: ao menos 2 
 
 const contato = {
   celular: z.string().trim().min(1, 'Informe o celular').max(25),
+  fone_fixo: texto(25),
+  fone_contacto: texto(25),
   tem_whatsapp: z.boolean().default(false),
   cep: texto(9),
   endereco: texto(200),
@@ -35,6 +38,8 @@ export const empresaSchema = z.object({
   nome,
   fantasy: fantasia,
   documento: z.string().trim().min(1, 'Informe o CPF ou CNPJ').max(18),
+  // vazio = manter o logo já gravado
+  logo: z.string().max(1_500_000, 'Logo muito grande').default(''),
   email: z.string().trim().toLowerCase().email('E-mail inválido').max(120),
   ...contato
 });
@@ -98,6 +103,8 @@ async function gravarCadastro(
   documento: { cpf: string | null; cnpj: string | null }
 ): Promise<number> {
   const celular = foneParaGravar(dados.celular, 'Celular');
+  const fixo = foneParaGravar(dados.fone_fixo, 'Telefone fixo');
+  const contacto = foneParaGravar(dados.fone_contacto, 'Telefone de contato');
   const colunas = [
     dados.endereco || null,
     dados.complemento || null,
@@ -142,7 +149,12 @@ async function gravarCadastro(
     }
   };
 
-  await gravar('fones', { fone_celular: celular, tem_whatsapp: dados.tem_whatsapp ? 1 : 0 });
+  await gravar('fones', {
+    fone_celular: celular,
+    tem_whatsapp: dados.tem_whatsapp ? 1 : 0,
+    fone_fixo: fixo,
+    fone_contacto: contacto
+  });
   await gravar('emails', dados.email ? { email: dados.email } : null);
 
   if (documento.cpf || documento.cnpj) {
@@ -160,8 +172,9 @@ async function idDoDocumento(m: EntityManager, id_cadastros: number): Promise<nu
 
 export async function salvarEmpresa(corpo: unknown): Promise<void> {
   const dados = empresaSchema.parse(corpo);
+  if (dados.logo) conferirLogo(dados.logo);
 
-  await AppDataSource.transaction(async (m) => {
+  const gravada = await AppDataSource.transaction(async (m) => {
     const pessoa = await umaLinha(m, 'SELECT sigla FROM pessoas WHERE id = ?', [dados.id_pessoas]);
     if (!pessoa) throw new HttpException(400, 'Tipo de pessoa não encontrado');
 
@@ -183,11 +196,15 @@ export async function salvarEmpresa(corpo: unknown): Promise<void> {
 
     await travarEmpresa(m, id_empresas!);
     const cadastro = await cadastroDaEmpresa(m, id_empresas!);
-    await gravarCadastro(m, id_empresas!, 0, cadastro?.id, dados, {
+    const id_cadastros = await gravarCadastro(m, id_empresas!, 0, cadastro?.id, dados, {
       cpf: fisica ? digitos : null,
       cnpj: fisica ? null : digitos
     });
+    if (dados.logo) await gravarLogo(m, id_empresas!, id_cadastros, dados.logo);
+    return id_empresas!;
   });
+
+  if (dados.logo) await copiarLogo(gravada, dados.logo);
 }
 
 export async function salvarResponsavel(corpo: unknown): Promise<void> {
@@ -256,6 +273,10 @@ export async function salvarUsuario(corpo: unknown): Promise<void> {
   });
 }
 
+/** Brasil sem o 55; outro país volta com "+", como a tela envia. */
+const foneDaTela = (gravado: unknown) =>
+  String(gravado ?? '').replace(/^(?!55)(\d)/, '+$1').replace(/^55/, '');
+
 /** O que já foi gravado, para a tela mostrar e permitir alterar. Sem senhas. */
 export async function consultarCadastroInicial() {
   const m = AppDataSource.manager;
@@ -263,13 +284,18 @@ export async function consultarCadastroInicial() {
   if (!empresa) return { empresa: null, cadastro: null, usuario: null };
 
   const contatoDe = async (c: Record<string, any>) => {
-    const fone = await umaLinha(m, 'SELECT fone_celular, tem_whatsapp FROM fones WHERE id_cadastros = ? LIMIT 1', [c.id]);
+    const fone = await umaLinha(
+      m,
+      'SELECT fone_celular, tem_whatsapp, fone_fixo, fone_contacto FROM fones WHERE id_cadastros = ? LIMIT 1',
+      [c.id]
+    );
     const email = await umaLinha(m, 'SELECT email FROM emails WHERE id_cadastros = ? LIMIT 1', [c.id]);
     const doc = await umaLinha(m, 'SELECT cpf, cnpj FROM docs WHERE id_cadastros = ? LIMIT 1', [c.id]);
     const cidade = await umaLinha(m, 'SELECT id_estados FROM cidades WHERE id = ?', [c.id_cidades]);
     return {
-      // Brasil sem o 55; outro país volta com "+", como a tela envia
-      celular: String(fone?.fone_celular ?? '').replace(/^(?!55)(\d)/, '+$1').replace(/^55/, ''),
+      celular: foneDaTela(fone?.fone_celular),
+      fone_fixo: foneDaTela(fone?.fone_fixo),
+      fone_contacto: foneDaTela(fone?.fone_contacto),
       tem_whatsapp: Number(fone?.tem_whatsapp) === 1,
       email: email?.email ?? '',
       documento: doc?.cpf ?? doc?.cnpj ?? '',
@@ -283,6 +309,9 @@ export async function consultarCadastroInicial() {
   };
 
   const daEmpresa = await cadastroDaEmpresa(m, empresa.id);
+  const logo = daEmpresa?.id_imagens
+    ? await umaLinha(m, 'SELECT svg FROM imagens WHERE id = ?', [daEmpresa.id_imagens])
+    : undefined;
   const responsavel = await cadastroDoResponsavel(m, empresa.id);
   const funcionario = responsavel &&
     (await umaLinha(m, 'SELECT nome, fantasy FROM funcionarios WHERE id = ?', [responsavel.id_funcionarios]));
@@ -294,6 +323,7 @@ export async function consultarCadastroInicial() {
       id_pessoas: empresa.id_pessoas,
       nome: empresa.nome,
       fantasy: empresa.fantasy,
+      logo_atual: logo?.svg ?? '',
       ...(daEmpresa ? await contatoDe(daEmpresa) : {})
     },
     cadastro: responsavel
