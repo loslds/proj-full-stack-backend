@@ -19,7 +19,7 @@ export const empresasCreateSchema = z.object({
     .min(2, 'Fantasy deve ter ao menos 2 caracteres')
     .max(60, 'Fantasy deve ter no máximo 60 caracteres'),
   
-  formhelpemp: z.preprocess(
+  formhlpemp: z.preprocess(
     (valor) => {
       if (typeof valor !== 'string') {
         return valor;
@@ -36,6 +36,14 @@ export const empresasCreateSchema = z.object({
     .number()
     .int()
     .positive('id_pessoas deve ser maior que zero'),
+
+  bloqueado: z.number().int().min(0).max(1).optional(),
+
+  motivo_bloqueio: z
+    .string()
+    .trim()
+    .max(60, 'Motivo deve ter no máximo 60 caracteres')
+    .optional(),
 
   createdBy: z
     .number()

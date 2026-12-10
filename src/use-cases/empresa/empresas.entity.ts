@@ -62,6 +62,24 @@ export class EmpresasEntity {
   })
   formhlpemp: string | null;
 
+  // 1 = empresa bloqueada: ninguém dela opera (o bloqueio fica só aqui)
+  @Column({
+    type: 'tinyint',
+    width: 1,
+    nullable: false,
+    default: 0
+  })
+  bloqueado: number;
+
+  @Column({
+    type: 'varchar',
+    length: 60,
+    nullable: false,
+    default: '',
+    collation: 'utf8mb4_general_ci'
+  })
+  motivo_bloqueio: string;
+
   @Column({
     type: 'int',
     unsigned: true,
@@ -73,6 +91,7 @@ export class EmpresasEntity {
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
@@ -80,17 +99,17 @@ export class EmpresasEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: true,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP',
     onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 

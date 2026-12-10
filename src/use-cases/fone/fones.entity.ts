@@ -5,19 +5,15 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
-  Unique
 } from 'typeorm';
 
 import { CadastrosEntity } from '../cadastro/cadastros.entity';
 
 @Entity('fones')
-@Unique(['fone_fixo'])
-@Unique(['fone_celular'])
+// repetido na empresa só avisa: services/cadastro/unicidade.ts
 @Index('idx_fones_id_cadastros', ['id_cadastros'])
 @Index('idx_fones_fone_fixo', ['fone_fixo'])
 @Index('idx_fones_fone_celular', ['fone_celular'])
@@ -53,7 +49,7 @@ export class FonesEntity {
   // ============================================================
   @Column({
     type: 'varchar',
-    length: 10,
+    length: 15,
     nullable: true,
     collation: 'utf8mb4_general_ci'
   })
@@ -61,7 +57,7 @@ export class FonesEntity {
 
   @Column({
     type: 'varchar',
-    length: 10,
+    length: 15,
     nullable: true,
     collation: 'utf8mb4_general_ci'
   })
@@ -69,11 +65,20 @@ export class FonesEntity {
 
   @Column({
     type: 'varchar',
-    length: 10,
+    length: 15,
     nullable: true,
     collation: 'utf8mb4_general_ci'
   })
   fone_contacto: string | null;
+
+  // 1 = o número de fone_celular tem WhatsApp
+  @Column({
+    type: 'tinyint',
+    width: 1,
+    nullable: false,
+    default: 0
+  })
+  tem_whatsapp: number;
 
   // ============================================================
   // AUDITORIA
@@ -86,21 +91,27 @@ export class FonesEntity {
   })
   createdBy: number;
 
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }

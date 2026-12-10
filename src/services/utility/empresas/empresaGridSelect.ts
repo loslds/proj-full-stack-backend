@@ -14,4 +14,6 @@ FROM empresas e
 
 LEFT JOIN pessoas p
   ON p.id = e.id_pessoas
+
+WHERE e.id > 0
 `;

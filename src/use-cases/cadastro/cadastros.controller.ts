@@ -1,6 +1,7 @@
 
 //
 // C:\repository\proj-full-stack-backend\src\use-cases\cadastro\cadastros.controller.ts
+import { localizarCadastros } from '../../services/cadastro/localizar.service';
 import { NextFunction, Request, Response } from 'express';
 import { CadastrosRepository } from './cadastros.repository';
 import { CadastrosCreate, CadastrosUpdate } from './cadastros.dto';
@@ -441,5 +442,24 @@ export class CadastrosController {
       next(error);
     }
   }
-}
 
+  /** GET /localizar?id_empresas=&fone=&nome=&doc= -> quem já existe na empresa, em que papel e situação */
+  async localizar(req: Request, res: Response, next: NextFunction) {
+    try {
+      const cadastros = await localizarCadastros({
+        id_empresas: Number(req.query.id_empresas),
+        fone: req.query.fone !== undefined ? String(req.query.fone) : undefined,
+        nome: req.query.nome !== undefined ? String(req.query.nome) : undefined,
+        doc: req.query.doc !== undefined ? String(req.query.doc) : undefined
+      });
+
+      return res.status(200).send({
+        success: true,
+        total: cadastros.length,
+        cadastros
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+}

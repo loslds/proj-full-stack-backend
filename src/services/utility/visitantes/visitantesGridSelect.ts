@@ -24,5 +24,7 @@ LEFT JOIN pessoas p
 LEFT JOIN empresas e
   ON e.id = v.id_empresas
 
+WHERE v.id > 0
+
 ORDER BY v.id ASC
 `;

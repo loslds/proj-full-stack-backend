@@ -38,35 +38,27 @@ export const fonesService = {
           NOT NULL
           DEFAULT 0,
 
-        fone_fixo VARCHAR(10)
+        fone_fixo VARCHAR(15)
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
 
-        fone_celular VARCHAR(10)
+        fone_celular VARCHAR(15)
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
 
-        fone_contacto VARCHAR(10)
+        fone_contacto VARCHAR(15)
           DEFAULT NULL
           COLLATE utf8mb4_general_ci,
 
-        createdBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        tem_whatsapp TINYINT(1) NOT NULL DEFAULT 0,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        updatedBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedBy INT UNSIGNED NULL,
 
-        UNIQUE KEY uk_fones_fone_fixo (fone_fixo),
-        UNIQUE KEY uk_fones_fone_celular (fone_celular),
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         INDEX idx_fones_id_cadastros (id_cadastros),
         INDEX idx_fones_fone_fixo (fone_fixo),

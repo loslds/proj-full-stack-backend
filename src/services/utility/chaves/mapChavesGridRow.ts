@@ -11,9 +11,9 @@ export function mapChavesGridRow(row: any) {
 
     identificador: row.identificador,
 
-    psw_hash: row.psw_hash,
+    id_empresas: row.id_empresas,
 
-    min_hash: row.min_hash,
+    tem_pin: Number(row.tem_pin) === 1,
 
     ativo: Number(row.ativo),
 

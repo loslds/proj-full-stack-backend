@@ -13,6 +13,8 @@ Visão do produto ditada pelo dono em 2026-11-13, dividida em um arquivo por ass
 | Multiempresa, instalação, abertura do sistema | [multi-empresa-e-instalacao.md](multi-empresa-e-instalacao.md) | Direção definida |
 | Visitante e vitrine | [vitrine-visitante.md](vitrine-visitante.md) | Cadastro de Visitante é futuro |
 | Administração e Config | [administracao-e-config.md](administracao-e-config.md) | Administração fora do MVP |
+| Checkup do sistema na inicialização | [verificacao-do-sistema.md](verificacao-do-sistema.md) | Regra definida em 2026-11-25; implementação parcial |
+| Imagens: ZIP, quarentena e pasta do terminal | [imagens-do-sistema.md](imagens-do-sistema.md) | Regra de 2026-11-25; conferida no código |
 
 ## Ponto de retomada
 

@@ -66,6 +66,7 @@ export class GrpServicosEntity {
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
@@ -74,17 +75,17 @@ export class GrpServicosEntity {
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
 
   @Column({
     type: 'datetime',
     nullable: true,
+    precision: null,
     default: () => 'CURRENT_TIMESTAMP',
     onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }

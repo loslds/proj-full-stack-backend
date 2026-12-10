@@ -17,10 +17,12 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 ## Verificado no código
 
 - [código] `POST /api/auth/master` aceita data `YYYYMMDD`, PIN de 4 dígitos derivado da data ou `MASTER_STATIC`; emite JWT de 1 h assinado com `JWT_SEED::YYYYMMDD`.
-- [código] **Nenhuma rota valida o token**; **não existe endpoint de login de usuário**. As tabelas `users`, `logins`, `acessos`, `chaves`, `pergsresps`, `perguntas` e as telas `Login.tsx`/`Resgate.tsx` existem, mas `Login`/`Resgate` estão comentados em `routeList.tsx`.
-- [código] `users` → `cadastros` (`id_cadastros`); **não tem `id_empresas`** (vínculo à empresa só indireto). `logins` registra entrada/saída/minutos. `chaves` guarda identificador e hash (`psw_hash`, `min_hash`).
+- [código] **Nenhuma rota valida o token** ainda. Existe `POST /api/auth/login` (identificador + senha, bloqueio por tentativas, férias, administrador e inatividade; ver `services/acesso/login.service.ts`). As tabelas `users`, `logins`, `acessos`, `chaves`, `pergsresps`, `perguntas` e as telas `Login.tsx`/`Resgate.tsx` existem, mas `Login`/`Resgate` estão comentados em `routeList.tsx`.
+- [código] `users` → `cadastros` (`id_cadastros`); **não tem `id_empresas`** (vínculo à empresa só indireto). `logins` registra entrada/saída/minutos. `chaves` guarda identificador e hash (`psw_hash`, `pin_hash`).
 - [código] `ContextAcesso.ts` tem flags de tela (`logado`, `chvkey`, `inctable`…), tokens (`auth`, `auth_admin`) e já tem `id_emp`, `id_cli`, `id_con`, `id_for`, `id_fun`, `id_user`, `id_logo_emp`, `id_img_user`.
 - [código] Resgate hoje usa **perguntas secretas** (`pergsresps`); não há envio de e-mail/WhatsApp.
+
+- [código, 2026-12-10] A tela de acesso é `components/install/LoginInst.tsx` (`/login-inst`), ligada a `GET /api/auth/empresas` e `POST /api/auth/login`. `Login.tsx` está fora do índice.
 
 ## Lacunas abertas
 
@@ -34,3 +36,13 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 8. **Permissões**: `acessos` combina módulo + cargo + ação (níveis cumulativos Vis → Lista → Inc → Alt → Exc). Aplicar no backend (middleware) e não só no frontend.
 9. **Visitante** pelo e-mail, na internet: futuro ([vitrine-visitante.md](vitrine-visitante.md)).
 10. **Chave de instalação**: o que libera, expiração, validação online ou offline. Só deixar ponto de encaixe; não projetar agora.
+
+## Usuário da instalação
+
+O primeiro usuário é o Administrador. Ao gravar a tela Usuário, o servidor grava `users`, `chaves` (identificador, senha e PIN em hash) e `acessos.permissoes` com todos os módulos de `modulos` menos o Config (cargo Administrador, ação de nível 5), sem escolha na tela. O ponto final do nome de alguns módulos ("Visitante.", "Recepção.") não vai para a permissão.
+
+## Senha x chave master no menu
+
+A chave master está acima de tudo: entra em qualquer módulo ou página, a qualquer hora (com usuário logado, cadastro incompleto ou erro no banco). O **Config é só dela**, nem o Administrador da empresa entra, porque mostra todos os registros e futuramente a instalação; sem a master, o endereço `/modulos/config` volta para a Home. A master é dada só a quem conhece o funcionamento do sistema; o que o Administrador da empresa precisar ver (relatório, auditoria) é entregue a pedido.
+
+Com senha (`logado`/`auth`): módulos conforme `acessos.permissoes`, nunca o Config. A API ainda não confere permissão.

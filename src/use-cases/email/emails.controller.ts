@@ -28,19 +28,12 @@ export class EmailsController {
         );
       }
 
-      const duplicated = await this.emailsRepository.hasDuplicatedEmail(
-        email.trim()
-      );
-
-      if (duplicated) {
-        throw new HttpException(409, 'Email já cadastrado!');
-      }
-
       const emails = await this.emailsRepository.createEmails(req.body);
 
       return res.status(201).send({
         success: true,
-        emails
+        emails,
+        avisos: await this.emailsRepository.avisos(emails)
       });
     } catch (error) {
       next(error);
@@ -60,17 +53,6 @@ export class EmailsController {
         throw new HttpException(400, 'ID do email inválido');
       }
 
-      if (req.body.email) {
-        const duplicated = await this.emailsRepository.hasDuplicatedEmail(
-          req.body.email.trim(),
-          [emailsId]
-        );
-
-        if (duplicated) {
-          throw new HttpException(409, 'Email já cadastrado!');
-        }
-      }
-
       const emails = await this.emailsRepository.updateEmailsId(
         emailsId,
         req.body
@@ -78,7 +60,8 @@ export class EmailsController {
 
       return res.status(200).send({
         success: true,
-        emails
+        emails,
+        avisos: await this.emailsRepository.avisos(emails)
       });
     } catch (error) {
       next(error);

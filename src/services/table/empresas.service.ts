@@ -44,24 +44,24 @@ export const empresasService = {
           NOT NULL
           COLLATE utf8mb4_general_ci,
 
-        formhelpemp MEDIUMTEXT
+        formhlpemp MEDIUMTEXT
           NULL
           COLLATE utf8mb4_general_ci,
 
-        createdBy INT UNSIGNED
+        bloqueado TINYINT(1) NOT NULL DEFAULT 0,
+
+        motivo_bloqueio VARCHAR(60)
           NOT NULL
-          DEFAULT 0,
+          DEFAULT ''
+          COLLATE utf8mb4_general_ci,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        updatedBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedBy INT UNSIGNED NULL,
+
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         UNIQUE KEY uk_empresas_nome_fantasy_pessoa (nome, fantasy, id_pessoas),
 

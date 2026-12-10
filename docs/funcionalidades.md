@@ -45,6 +45,8 @@ Legenda: ✅ implementado · 🟡 parcial · ⬜ não iniciado. Verificado no c�
 | -------------------------------------- | ------ | ---------- |
 | Páginas dos módulos                    | 🟡 | Stubs de ~100 linhas, sem rota |
 | Serviços e grupos de serviço (cadastro)| ✅ | `/api/servicos`, `/api/grpservicos` (sem `/grid`) |
+| Arquivar registro (`POST /api/arquivados/arquivar`) e filtro de arquivados nas listagens | ⚠️ 2026-11-24: `tsc` ok; grids e erros testados, caminho de sucesso ainda não | consumidores, clientes, fornecedores, users |
+| Slides do carrossel da Home            | ⚠️ 2026-11-27: carga por ZIP e pesquisa testadas; criar de empresa/cliente com sucesso não | `/api/slides` (sem envio de arquivos nem sorteio; ver [carrossel-home.md](carrossel-home.md)) |
 | Ordem de serviço / pedido              | ⬜ | Sem modelo de dados |
 | Tabelas de preço e linhas              | ⬜ | `pages/tabela/{linha,preco}` vazios |
 | Fluxo entre setores                    | ⬜ | — |

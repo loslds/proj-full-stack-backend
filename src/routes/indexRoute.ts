@@ -6,10 +6,13 @@ import { Router } from "express";
 import { indexGridRoute } from "./indexGridRoute";
 
 import { systemRoutes } from "./systemRoutes";
+import { instalacaoRoutes } from "./instalacaoRoutes";
 import { authRoute } from "../use-cases/auth";
+import { paisesRoutes } from "./paisesRoutes";
 import { pessoasRoutes } from "../use-cases/pessoa";
 import { empresasRoutes } from "../use-cases/empresa";
 import { arquivadosRoutes } from "../use-cases/arquivado";
+import { slidesRoutes } from "../use-cases/slide";
 import { visitantesRoutes } from '../use-cases/visitante';
 import { visitasRoutes } from '../use-cases/visita';
 import { consumidoresRoutes } from '../use-cases/consumidor';
@@ -40,14 +43,18 @@ const indexRoute = Router();
 // rotas do sistema
 
 indexRoute.use("/system", systemRoutes);
+// primeiro cadastro (exige a senha-master)
+indexRoute.use("/instalacao", instalacaoRoutes);
 // autenticação
 indexRoute.use("/auth", authRoute);
+indexRoute.use("/paises", paisesRoutes);
 // arquivos para os módulos do sistema
 indexRoute.use("/pessoas", pessoasRoutes);
 indexRoute.use("/estados", estadosRoutes);
 indexRoute.use("/cidades", cidadesRoutes);
 indexRoute.use("/empresas", empresasRoutes);
 indexRoute.use("/arquivados", arquivadosRoutes);
+indexRoute.use("/slides", slidesRoutes);
 indexRoute.use("/visitantes", visitantesRoutes);
 indexRoute.use("/visitas", visitasRoutes);
 indexRoute.use("/consumidores", consumidoresRoutes);

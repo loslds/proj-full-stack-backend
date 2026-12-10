@@ -5,9 +5,11 @@ export const estadosGridSelect = `
 SELECT
   id,
   nome,
-  pefixo
+  prefixo
 
 FROM estados
+
+WHERE id > 0
 
 ORDER BY id ASC
 `;

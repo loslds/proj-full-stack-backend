@@ -1,5 +1,6 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\fone\fones.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -8,7 +9,13 @@ import {
   Repository
 } from 'typeorm';
 
+import { avisosDeContato } from '../../services/cadastro/unicidade';
 import { FonesEntity } from './fones.entity';
+import {
+  foneParaGravar,
+  foneParaPesquisa,
+  soDigitos
+} from '../../helpers/telefone';
 import type { FonesCreate } from './fones.dto';
 
 export class FonesRepository {
@@ -19,36 +26,16 @@ export class FonesRepository {
   }
 
   // ============================================================
-  // * DUPLICIDADE *
+  // * DUPLICIDADE (só avisa) *
   // ============================================================
-  async hasDuplicatedFoneFixo(
-    fone_fixo: string,
-    excludes: number[] = []
-  ): Promise<FonesEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('fones')
-      .where('fones.fone_fixo = :fone_fixo', { fone_fixo });
-
-    if (excludes.length > 0) {
-      query.andWhere('fones.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
-  }
-
-  async hasDuplicatedFoneCelular(
-    fone_celular: string,
-    excludes: number[] = []
-  ): Promise<FonesEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('fones')
-      .where('fones.fone_celular = :fone_celular', { fone_celular });
-
-    if (excludes.length > 0) {
-      query.andWhere('fones.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
+  async avisos(fones: FonesEntity): Promise<string[]> {
+    return avisosDeContato(
+      this.repo.manager,
+      'fones',
+      fones.id_cadastros,
+      [fones.fone_fixo, fones.fone_celular, fones.fone_contacto],
+      fones.id
+    );
   }
 
   // ============================================================
@@ -81,44 +68,22 @@ export class FonesRepository {
   }
 
   async createFones(fones: FonesCreate): Promise<FonesEntity> {
-    const fone_fixo = fones.fone_fixo?.trim() || null;
-    const fone_celular = fones.fone_celular?.trim() || null;
-    const fone_contacto = fones.fone_contacto?.trim() || null;
-
-    if (fone_fixo) {
-      const duplicatedFixo = await this.hasDuplicatedFoneFixo(fone_fixo);
-      if (duplicatedFixo) {
-        throw new Error('Telefone fixo já cadastrado!');
-      }
-    }
-
-    if (fone_celular) {
-      const duplicatedCelular = await this.hasDuplicatedFoneCelular(
-        fone_celular
-      );
-      if (duplicatedCelular) {
-        throw new Error('Telefone celular já cadastrado!');
-      }
-    }
+    const fone_fixo = foneParaGravar(fones.fone_fixo, 'fone_fixo');
+    const fone_celular = foneParaGravar(fones.fone_celular, 'fone_celular');
+    const fone_contacto = foneParaGravar(fones.fone_contacto, 'fone_contacto');
 
     const data = this.repo.create({
       ...fones,
       fone_fixo,
       fone_celular,
       fone_contacto,
+      // sem celular não há WhatsApp
+      tem_whatsapp: fone_celular ? (fones.tem_whatsapp ?? 0) : 0,
       createdBy: fones.createdBy ?? 0,
       updatedBy: fones.updatedBy ?? 0
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Telefone já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.repo.save(data);
   }
 
   async findOneFonesById(fonesId: number): Promise<FonesEntity | null> {
@@ -159,40 +124,18 @@ export class FonesRepository {
 
     const fone_fixo =
       fones.fone_fixo !== undefined
-        ? fones.fone_fixo?.trim() || null
+        ? foneParaGravar(fones.fone_fixo, 'fone_fixo')
         : current.fone_fixo;
 
     const fone_celular =
       fones.fone_celular !== undefined
-        ? fones.fone_celular?.trim() || null
+        ? foneParaGravar(fones.fone_celular, 'fone_celular')
         : current.fone_celular;
 
     const fone_contacto =
       fones.fone_contacto !== undefined
-        ? fones.fone_contacto?.trim() || null
+        ? foneParaGravar(fones.fone_contacto, 'fone_contacto')
         : current.fone_contacto;
-
-    if (fone_fixo && fone_fixo !== current.fone_fixo) {
-      const duplicatedFixo = await this.hasDuplicatedFoneFixo(
-        fone_fixo,
-        [fonesId]
-      );
-
-      if (duplicatedFixo) {
-        throw new Error('Telefone fixo já cadastrado!');
-      }
-    }
-
-    if (fone_celular && fone_celular !== current.fone_celular) {
-      const duplicatedCelular = await this.hasDuplicatedFoneCelular(
-        fone_celular,
-        [fonesId]
-      );
-
-      if (duplicatedCelular) {
-        throw new Error('Telefone celular já cadastrado!');
-      }
-    }
 
     const data = this.repo.create({
       ...current,
@@ -200,21 +143,17 @@ export class FonesRepository {
       fone_fixo,
       fone_celular,
       fone_contacto,
+      tem_whatsapp: fone_celular
+        ? (fones.tem_whatsapp ?? current.tem_whatsapp)
+        : 0,
       id: fonesId
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Telefone já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.repo.save(data);
   }
 
   async deleteFonesId(fonesId: number): Promise<boolean> {
+    await assertSemDependentes('fones', Number(fonesId));
     this.validateId(fonesId);
 
     const result = await this.repo.delete(fonesId);
@@ -246,7 +185,7 @@ export class FonesRepository {
       .leftJoinAndSelect('cadastros.fornecedores', 'fornecedores')
       .leftJoinAndSelect('cadastros.funcionarios', 'funcionarios')
       .leftJoinAndSelect('cadastros.cidades', 'cidades')
-      .leftJoinAndSelect('cidades.estado', 'estado')
+      .leftJoinAndSelect('cidades.estados', 'estados')
       .leftJoinAndSelect('cadastros.imagens', 'imagens')
       .orderBy('fones.id', 'ASC');
 
@@ -260,24 +199,24 @@ export class FonesRepository {
       });
     }
 
-    if (params.fone_fixo) {
+    if (params.fone_fixo !== undefined) {
       query.andWhere(
         'fones.fone_fixo LIKE :fone_fixo COLLATE utf8mb4_general_ci',
-        { fone_fixo: `%${params.fone_fixo}%` }
+        { fone_fixo: `%${soDigitos(params.fone_fixo) || '-'}%` }
       );
     }
 
-    if (params.fone_celular) {
+    if (params.fone_celular !== undefined) {
       query.andWhere(
         'fones.fone_celular LIKE :fone_celular COLLATE utf8mb4_general_ci',
-        { fone_celular: `%${params.fone_celular}%` }
+        { fone_celular: `%${soDigitos(params.fone_celular) || '-'}%` }
       );
     }
 
-    if (params.fone_contacto) {
+    if (params.fone_contacto !== undefined) {
       query.andWhere(
         'fones.fone_contacto LIKE :fone_contacto COLLATE utf8mb4_general_ci',
-        { fone_contacto: `%${params.fone_contacto}%` }
+        { fone_contacto: `%${soDigitos(params.fone_contacto) || '-'}%` }
       );
     }
 
@@ -288,7 +227,7 @@ export class FonesRepository {
     fone_fixo: string
   ): Promise<FonesEntity | null> {
     return this.repo.findOne({
-      where: { fone_fixo },
+      where: { fone_fixo: foneParaPesquisa(fone_fixo) },
       relations: {
         cadastros: {
           empresas: true,
@@ -308,7 +247,7 @@ export class FonesRepository {
 
   async findAllFonesFixo(fone_fixo: string): Promise<FonesEntity[]> {
     return this.repo.find({
-      where: { fone_fixo },
+      where: { fone_fixo: foneParaPesquisa(fone_fixo) },
       relations: {
         cadastros: {
           empresas: true,
@@ -331,7 +270,7 @@ export class FonesRepository {
     fone_celular: string
   ): Promise<FonesEntity | null> {
     return this.repo.findOne({
-      where: { fone_celular },
+      where: { fone_celular: foneParaPesquisa(fone_celular) },
       relations: {
         cadastros: {
           empresas: true,
@@ -353,7 +292,7 @@ export class FonesRepository {
     fone_celular: string
   ): Promise<FonesEntity[]> {
     return this.repo.find({
-      where: { fone_celular },
+      where: { fone_celular: foneParaPesquisa(fone_celular) },
       relations: {
         cadastros: {
           empresas: true,
@@ -376,7 +315,7 @@ export class FonesRepository {
     fone_contacto: string
   ): Promise<FonesEntity | null> {
     return this.repo.findOne({
-      where: { fone_contacto },
+      where: { fone_contacto: foneParaPesquisa(fone_contacto) },
       relations: {
         cadastros: {
           empresas: true,
@@ -398,7 +337,7 @@ export class FonesRepository {
     fone_contacto: string
   ): Promise<FonesEntity[]> {
     return this.repo.find({
-      where: { fone_contacto },
+      where: { fone_contacto: foneParaPesquisa(fone_contacto) },
       relations: {
         cadastros: {
           empresas: true,
@@ -428,7 +367,7 @@ export class FonesRepository {
       .leftJoinAndSelect('cadastros.fornecedores', 'fornecedores')
       .leftJoinAndSelect('cadastros.funcionarios', 'funcionarios')
       .leftJoinAndSelect('cadastros.cidades', 'cidades')
-      .leftJoinAndSelect('cidades.estado', 'estado')
+      .leftJoinAndSelect('cidades.estados', 'estados')
       .leftJoinAndSelect('cadastros.imagens', 'imagens')
       .orderBy('fones.id', 'ASC');
 
@@ -437,7 +376,7 @@ export class FonesRepository {
         `(fones.fone_fixo LIKE :text
           OR fones.fone_celular LIKE :text
           OR fones.fone_contacto LIKE :text) COLLATE utf8mb4_general_ci`,
-        { text: `%${text}%` }
+        { text: `%${soDigitos(text) || '-'}%` }
       );
     }
 
@@ -478,7 +417,7 @@ export class FonesRepository {
       .leftJoinAndSelect('cadastros.fornecedores', 'fornecedores')
       .leftJoinAndSelect('cadastros.funcionarios', 'funcionarios')
       .leftJoinAndSelect('cadastros.cidades', 'cidades')
-      .leftJoinAndSelect('cidades.estado', 'estado')
+      .leftJoinAndSelect('cidades.estados', 'estados')
       .leftJoinAndSelect('cadastros.imagens', 'imagens')
       .orderBy('fones.id', 'ASC')
       .getMany();

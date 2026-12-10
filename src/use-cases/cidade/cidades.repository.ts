@@ -1,7 +1,10 @@
 
 
 // C:\repository\proj-full-stack-backend\src\use-cases\cidade\cidades.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
+import { semLinhaZero } from '../../helpers/arquivado';
 import {
+  Brackets,
   DataSource,
   DeepPartial,
   FindOptionsWhere,
@@ -102,6 +105,7 @@ export class CidadesRepository {
   // DELETE — COM TRAVA DE INTEGRIDADE
   // ==========================================================
   async deleteCidadesId(cidadesId: number): Promise<boolean> {
+    await assertSemDependentes('cidades', Number(cidadesId));
     const cadRepo = this.dataSource.getRepository(CadastrosEntity);
 
     const refs = await cadRepo.count({
@@ -131,8 +135,8 @@ export class CidadesRepository {
     orderBy: Record<string, 'ASC' | 'DESC'> = { id: 'ASC' }
   ): Promise<CidadesEntity[]> {
     return this.repo.find({
-      where: where ?? {},
-      relations: ['estado'],
+      where: semLinhaZero(where),
+      relations: ['estados'],
       order: orderBy
     });
   }
@@ -143,7 +147,7 @@ export class CidadesRepository {
   async findOneCidadesById(cidadesId: number): Promise<CidadesEntity | null> {
     return this.repo.findOne({
       where: { id: cidadesId },
-      relations: ['estado']
+      relations: ['estados']
     });
   }
 
@@ -153,7 +157,7 @@ export class CidadesRepository {
   async findOneCidadesByNome(nome: string): Promise<CidadesEntity | null> {
     return this.repo.findOne({
       where: { nome },
-      relations: ['estado']
+      relations: ['estados']
     });
   }
 
@@ -169,15 +173,20 @@ export class CidadesRepository {
 
     const qb = this.repo
       .createQueryBuilder('cidades')
-      .leftJoinAndSelect('cidades.estado', 'estado')
+      .leftJoinAndSelect('cidades.estados', 'estado')
+      .where('cidades.id > 0')
       .orderBy('cidades.nome', 'ASC')
       .skip(skip)
       .take(limit);
 
     if (nomeOuEstado && nomeOuEstado.trim() !== '') {
-      qb.where('cidades.nome LIKE :term', { term: `%${nomeOuEstado}%` })
-        .orWhere('estado.nome LIKE :term', { term: `%${nomeOuEstado}%` })
-        .orWhere('estado.prefixo LIKE :term', { term: `%${nomeOuEstado}%` });
+      qb.andWhere(
+        new Brackets((b) => {
+          b.where('cidades.nome LIKE :term', { term: `%${nomeOuEstado}%` })
+            .orWhere('estado.nome LIKE :term', { term: `%${nomeOuEstado}%` })
+            .orWhere('estado.prefixo LIKE :term', { term: `%${nomeOuEstado}%` });
+        })
+      );
     }
 
     const [data, total] = await qb.getManyAndCount();
@@ -196,7 +205,8 @@ export class CidadesRepository {
   async listAllCidadesDetails() {
     return this.repo
       .createQueryBuilder('cdd')
-      .leftJoin('cdd.estado', 'est')
+      .where('cdd.id > 0')
+      .leftJoin('cdd.estados', 'est')
       .select([
         'cdd.id AS cidade_id',
         'cdd.nome AS cidade_nome',
@@ -216,7 +226,7 @@ export class CidadesRepository {
   ): Promise<CidadesEntity[]> {
     return this.repo.find({
       where: { id_estados },
-      relations: ['estado'],
+      relations: ['estados'],
       order: { nome: 'ASC' }
     });
   }

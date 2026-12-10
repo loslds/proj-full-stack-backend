@@ -1,6 +1,11 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\cadastro\cadastros.repository.ts
 
+import { HttpException } from '../../exceptions/HttpException';
+import {
+  travarEmpresa,
+  validarCadastro
+} from '../../services/cadastro/regrasCadastro';
 import {
   DataSource,
   DeepPartial,
@@ -17,74 +22,6 @@ export class CadastrosRepository {
 
   constructor(private readonly dataSource: DataSource) {
     this.repo = this.dataSource.getRepository(CadastrosEntity);
-  }
-
-  // ============================================================
-  // * DUPLICIDADE *
-  // ============================================================
-  async hasDuplicatedOrigem(
-    params: {
-      id_empresas?: number;
-      id_visitantes?: number;
-      id_consumidores?: number;
-      id_clientes?: number;
-      id_fornecedores?: number;
-      id_funcionarios?: number;
-    },
-    excludes: number[] = []
-  ): Promise<CadastrosEntity | null> {
-    const query = this.repo.createQueryBuilder('cadastros');
-
-    if (typeof params.id_empresas === 'number' && params.id_empresas > 0) {
-      query.andWhere('cadastros.id_empresas = :id_empresas', {
-        id_empresas: params.id_empresas
-      });
-    }
-
-    if (typeof params.id_visitantes === 'number' && params.id_visitantes > 0) {
-      query.andWhere('cadastros.id_visitantes = :id_visitantes', {
-        id_visitantes: params.id_visitantes
-      });
-    }
-
-    if (
-      typeof params.id_consumidores === 'number' &&
-      params.id_consumidores > 0
-    ) {
-      query.andWhere('cadastros.id_consumidores = :id_consumidores', {
-        id_consumidores: params.id_consumidores
-      });
-    }
-
-    if (typeof params.id_clientes === 'number' && params.id_clientes > 0) {
-      query.andWhere('cadastros.id_clientes = :id_clientes', {
-        id_clientes: params.id_clientes
-      });
-    }
-
-    if (
-      typeof params.id_fornecedores === 'number' &&
-      params.id_fornecedores > 0
-    ) {
-      query.andWhere('cadastros.id_fornecedores = :id_fornecedores', {
-        id_fornecedores: params.id_fornecedores
-      });
-    }
-
-    if (
-      typeof params.id_funcionarios === 'number' &&
-      params.id_funcionarios > 0
-    ) {
-      query.andWhere('cadastros.id_funcionarios = :id_funcionarios', {
-        id_funcionarios: params.id_funcionarios
-      });
-    }
-
-    if (excludes.length > 0) {
-      query.andWhere('cadastros.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
   }
 
   // ============================================================
@@ -117,23 +54,6 @@ export class CadastrosRepository {
   async createCadastros(
     cadastros: CadastrosCreate
   ): Promise<CadastrosEntity> {
-    this.validateOrigemUnica(cadastros);
-
-    const duplicated = await this.hasDuplicatedOrigem({
-      id_empresas: cadastros.id_empresas,
-      id_visitantes: cadastros.id_visitantes,
-      id_consumidores: cadastros.id_consumidores,
-      id_clientes: cadastros.id_clientes,
-      id_fornecedores: cadastros.id_fornecedores,
-      id_funcionarios: cadastros.id_funcionarios
-    });
-
-    if (duplicated) {
-      throw new Error(
-        'Cadastro duplicado! Já existe cadastro para a origem informada.'
-      );
-    }
-
     const data = this.repo.create({
       ...cadastros,
       id_empresas: cadastros.id_empresas ?? 0,
@@ -151,7 +71,11 @@ export class CadastrosRepository {
       updatedBy: cadastros.updatedBy ?? 0
     });
 
-    return this.repo.save(data);
+    return this.repo.manager.transaction(async (manager) => {
+      await travarEmpresa(manager, data.id_empresas);
+      await validarCadastro(manager, data);
+      return manager.getRepository(CadastrosEntity).save(data);
+    });
   }
 
   async findOneCadastrosById(
@@ -190,54 +114,27 @@ export class CadastrosRepository {
       throw new Error(`Cadastro com ID ${cadastrosId} não encontrado.`);
     }
 
-    this.validateOrigemUnica({
-      id_empresas: cadastros.id_empresas ?? current.id_empresas,
-      id_visitantes: cadastros.id_visitantes ?? current.id_visitantes,
-      id_consumidores: cadastros.id_consumidores ?? current.id_consumidores,
-      id_clientes: cadastros.id_clientes ?? current.id_clientes,
-      id_fornecedores: cadastros.id_fornecedores ?? current.id_fornecedores,
-      id_funcionarios: cadastros.id_funcionarios ?? current.id_funcionarios
-    });
-
-    const duplicated = await this.hasDuplicatedOrigem(
-      {
-        id_empresas: cadastros.id_empresas ?? current.id_empresas,
-        id_visitantes: cadastros.id_visitantes ?? current.id_visitantes,
-        id_consumidores: cadastros.id_consumidores ?? current.id_consumidores,
-        id_clientes: cadastros.id_clientes ?? current.id_clientes,
-        id_fornecedores:
-          cadastros.id_fornecedores ?? current.id_fornecedores,
-        id_funcionarios:
-          cadastros.id_funcionarios ?? current.id_funcionarios
-      },
-      [cadastrosId]
-    );
-
-    if (duplicated) {
-      throw new Error(
-        'Cadastro duplicado! Já existe cadastro para a origem informada.'
-      );
-    }
-
     const data = this.repo.create({
       ...current,
       ...cadastros,
       id: cadastrosId
     });
 
-    return this.repo.save(data);
+    return this.repo.manager.transaction(async (manager) => {
+      await travarEmpresa(manager, data.id_empresas);
+      await validarCadastro(manager, data, current);
+      return manager.getRepository(CadastrosEntity).save(data);
+    });
   }
 
+  /** O cadastro é a identidade fixa: nunca é excluído (arquive o papel). */
   async deleteCadastrosId(cadastrosId: number): Promise<boolean> {
     this.validateId(cadastrosId);
 
-    const result = await this.repo.delete(cadastrosId);
-
-    if (result.affected === 0) {
-      throw new Error(`Cadastro com ID ${cadastrosId} não encontrado.`);
-    }
-
-    return true;
+    throw new HttpException(
+      409,
+      'O cadastro não é excluído. Para excluir um papel, arquive-o.'
+    );
   }
 
   // ============================================================
@@ -574,28 +471,5 @@ export class CadastrosRepository {
     }
   }
 
-  private validateOrigemUnica(params: {
-    id_empresas?: number;
-    id_visitantes?: number;
-    id_consumidores?: number;
-    id_clientes?: number;
-    id_fornecedores?: number;
-    id_funcionarios?: number;
-  }): void {
-    const ativos = [
-      params.id_empresas ?? 0,
-      params.id_visitantes ?? 0,
-      params.id_consumidores ?? 0,
-      params.id_clientes ?? 0,
-      params.id_fornecedores ?? 0,
-      params.id_funcionarios ?? 0
-    ].filter((valor) => valor > 0).length;
-
-    if (ativos !== 1) {
-      throw new Error(
-        'Cadastro inválido! Deve existir exatamente um id de origem ativo.'
-      );
-    }
-  }
 }
 

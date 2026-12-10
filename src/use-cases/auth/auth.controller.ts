@@ -5,6 +5,8 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
 import { getDailyJwtSecret } from "../../utils/dailyKey";
+import { logoutUsuario } from "../../services/acesso/logout.service";
+import { empresasDoLogin, loginUsuario } from "../../services/acesso/login.service";
 import { validateMasterInput } from "../../utils/masterKeyValidator";
 
 type MasterBody = { masterKey?: unknown };
@@ -63,6 +65,66 @@ export class AuthController {
         success: false,
         message: "Erro interno ao autenticar.",
       });
+    }
+  };
+
+  /** GET /auth/empresas -> lista para a tela de login (sem dados sensíveis) */
+  empresas = async (_req: Request, res: Response) => {
+    try {
+      return res.status(200).json({ success: true, empresas: await empresasDoLogin() });
+    } catch (err) {
+      console.error("Erro ao listar empresas do login:", err);
+      return res.status(500).json({ success: false, message: "Erro interno do servidor." });
+    }
+  };
+
+  /** POST /auth/login -> { id_empresas, identificador, senha, modo } */
+  login = async (req: Request, res: Response) => {
+    try {
+      const r = await loginUsuario(req.body ?? {});
+
+      if (!r.ok) {
+        return res.status(r.status).json({
+          success: false,
+          message: r.message,
+          ...(r.minutos_restantes !== undefined && { minutos_restantes: r.minutos_restantes }),
+          ...(r.resgate !== undefined && { resgate: r.resgate })
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        token: r.token,
+        usuario: r.usuario,
+        empresa: r.empresa,
+        permissoes: r.permissoes,
+        id_login: r.id_login
+      });
+    } catch (err) {
+      console.error("Erro no login:", err);
+      return res.status(500).json({ success: false, message: "Erro interno do servidor." });
+    }
+  };
+
+  /** POST /auth/logout -> token no Authorization (Bearer) ou em { token } (sendBeacon) */
+  logout = async (req: Request, res: Response) => {
+    try {
+      const cab = req.headers.authorization ?? "";
+      const token = cab.startsWith("Bearer ") ? cab.slice(7) : (req.body ?? {}).token;
+      const r = await logoutUsuario(token);
+
+      if (!r.ok) {
+        return res.status(r.status).json({ success: false, message: r.message });
+      }
+
+      return res.status(200).json({
+        success: true,
+        minutos: r.minutos,
+        jaEncerrada: r.jaEncerrada
+      });
+    } catch (err) {
+      console.error("Erro no logout:", err);
+      return res.status(500).json({ success: false, message: "Erro interno do servidor." });
     }
   };
 }

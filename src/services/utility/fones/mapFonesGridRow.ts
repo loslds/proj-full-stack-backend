@@ -17,5 +17,6 @@ export function mapFonesGridRow(row) {
     fone_fixo: row.fone_fixo ?? "",
     fone_celular: row.fone_celular ?? "",
     fone_contacto: row.fone_contacto ?? "",
+    tem_whatsapp: row.tem_whatsapp ?? 0,
   };
 }

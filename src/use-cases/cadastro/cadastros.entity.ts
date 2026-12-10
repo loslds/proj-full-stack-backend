@@ -7,9 +7,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   JoinColumn,
-  Index,
-  CreateDateColumn,
-  UpdateDateColumn
+  Index
 } from 'typeorm';
 
 import { EmpresasEntity } from '../empresa/empresas.entity';
@@ -48,8 +46,7 @@ export class CadastrosEntity {
 
   @ManyToOne(() => EmpresasEntity, {
     nullable: true,
-    onDelete: 'RESTRICT',
-    onUpdate: 'CASCADE'
+    onDelete: 'RESTRICT'
   })
   @JoinColumn({ name: 'id_empresas' })
   empresas: EmpresasEntity | null;
@@ -64,8 +61,7 @@ export class CadastrosEntity {
 
   @ManyToOne(() => VisitantesEntity, {
     nullable: true,
-    onDelete: 'RESTRICT',
-    onUpdate: 'CASCADE'
+    onDelete: 'RESTRICT'
   })
   @JoinColumn({ name: 'id_visitantes' })
   visitantes: VisitantesEntity | null;
@@ -80,8 +76,7 @@ export class CadastrosEntity {
 
   @ManyToOne(() => ConsumidoresEntity, {
     nullable: true,
-    onDelete: 'RESTRICT',
-    onUpdate: 'CASCADE'
+    onDelete: 'RESTRICT'
   })
   @JoinColumn({ name: 'id_consumidores' })
   consumidores: ConsumidoresEntity | null;
@@ -96,8 +91,7 @@ export class CadastrosEntity {
 
   @ManyToOne(() => ClientesEntity, {
     nullable: true,
-    onDelete: 'RESTRICT',
-    onUpdate: 'CASCADE'
+    onDelete: 'RESTRICT'
   })
   @JoinColumn({ name: 'id_clientes' })
   clientes: ClientesEntity | null;
@@ -112,8 +106,7 @@ export class CadastrosEntity {
 
   @ManyToOne(() => FornecedoresEntity, {
     nullable: true,
-    onDelete: 'RESTRICT',
-    onUpdate: 'CASCADE'
+    onDelete: 'RESTRICT'
   })
   @JoinColumn({ name: 'id_fornecedores' })
   fornecedores: FornecedoresEntity | null;
@@ -128,8 +121,7 @@ export class CadastrosEntity {
 
   @ManyToOne(() => FuncionariosEntity, {
     nullable: true,
-    onDelete: 'RESTRICT',
-    onUpdate: 'CASCADE'
+    onDelete: 'RESTRICT'
   })
   @JoinColumn({ name: 'id_funcionarios' })
   funcionarios: FuncionariosEntity | null;
@@ -232,22 +224,28 @@ export class CadastrosEntity {
   })
   createdBy: number;
 
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 

@@ -1,7 +1,8 @@
 // C:\repository\proj-full-stack-backend\src\use-cases\arquivado\arquivados.controller.ts
 import { NextFunction, Request, Response } from 'express';
 import { ArquivadosRepository } from './arquivados.repository';
-import { ArquivadosCreate, ArquivadosUpdate } from './arquivados.dto';
+import { ArquivadosCreate, ArquivadosUpdate, ArquivarCmd } from './arquivados.dto';
+import { arquivarRegistro } from '../../services/arquivamento/arquivar.service';
 import { HttpException } from '../../exceptions/HttpException';
 
 export class ArquivadosController {
@@ -34,6 +35,27 @@ export class ArquivadosController {
       return res.status(201).send({
         success: true,
         arquivados
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /arquivar → Arquiva um registro (consumidores, clientes, fornecedores
+   * ou users): marca arquivado = 1 e grava o rastro, na mesma transação.
+   */
+  async arquivar(
+    req: Request<{}, {}, ArquivarCmd>,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const resultado = await arquivarRegistro(req.body);
+
+      return res.status(201).send({
+        success: true,
+        arquivamento: resultado
       });
     } catch (error) {
       next(error);

@@ -4,7 +4,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
+import AdmZip from 'adm-zip';
 
 import { AppDataSource } from '../../config/db';
 import { SYSTEM_PATHS } from '../../config/systemPaths';
@@ -251,20 +251,13 @@ export const imagensService = {
           NOT NULL
           COLLATE utf8mb4_general_ci,
 
-        createdBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        updatedBy INT UNSIGNED NULL,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         UNIQUE KEY uk_imagens_nome (nome),
         INDEX idx_imagens_tipo (tipo),
@@ -529,7 +522,9 @@ export const imagensService = {
 
     const zipFiles = fs
       .readdirSync(SYSTEM_PATHS.SERVER_ZIP_SOURCE)
-      .filter(file => file.toLowerCase().endsWith('.zip'));
+      .filter(file => file.toLowerCase().endsWith('.zip'))
+      // os ZIPs `sld_*` são dos slides (slides.service.ts), não vão para quarentena
+      .filter(file => !file.toLowerCase().startsWith('sld_'));
 
     resultado.listas.zip_lidos.push(...zipFiles);
 
@@ -1274,18 +1269,11 @@ export const imagensService = {
     return path.join(destino, `${parsed.name}_${stamp}${parsed.ext}`);
   },
 
+  // Descompacta com a biblioteca adm-zip: uma falha vira erro (o Expand-Archive
+  // do PowerShell podia falhar sem avisar e deixar a pasta vazia).
   extractZip(zipFullPath: string, extractDir: string): void {
     fs.mkdirSync(extractDir, { recursive: true });
-
-    execFileSync(
-      'powershell',
-      [
-        '-NoProfile',
-        '-Command',
-        `Expand-Archive -LiteralPath '${zipFullPath.replace(/'/g, "''")}' -DestinationPath '${extractDir.replace(/'/g, "''")}' -Force`
-      ],
-      { stdio: 'ignore' }
-    );
+    new AdmZip(zipFullPath).extractAllTo(extractDir, true);
   },
 
   walkFiles(dir: string): string[] {

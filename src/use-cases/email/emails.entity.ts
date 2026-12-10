@@ -4,18 +4,15 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
-  Unique,
   Index
 } from 'typeorm';
 
 import { CadastrosEntity } from '../cadastro/cadastros.entity';
 
 @Entity('emails')
-@Unique(['email'])
+// repetido na empresa só avisa: services/cadastro/unicidade.ts
 @Index('idx_emails_email', ['email'])
 @Index('idx_emails_email_resgate', ['email_resgate'])
 @Index('idx_emails_id_cadastros', ['id_cadastros'])
@@ -82,21 +79,27 @@ export class EmailsEntity {
   })
   createdBy: number;
 
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }

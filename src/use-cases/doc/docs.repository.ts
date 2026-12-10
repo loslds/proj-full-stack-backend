@@ -1,5 +1,6 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\doc\docs.repository.ts
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -8,6 +9,11 @@ import {
   Repository
 } from 'typeorm';
 
+import { travarEmpresa } from '../../services/cadastro/regrasCadastro';
+import {
+  assertDocumentosLivres,
+  empresaDoCadastro
+} from '../../services/cadastro/unicidade';
 import { DocsEntity } from './docs.entity';
 import type { DocsCreate } from './docs.dto';
 
@@ -16,69 +22,6 @@ export class DocsRepository {
 
   constructor(private readonly dataSource: DataSource) {
     this.repo = this.dataSource.getRepository(DocsEntity);
-  }
-
-  // ============================================================
-  // * DUPLICIDADE *
-  // ============================================================
-  async hasDuplicatedCpf(
-    cpf: string,
-    excludes: number[] = []
-  ): Promise<DocsEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('docs')
-      .where('docs.cpf = :cpf', { cpf });
-
-    if (excludes.length > 0) {
-      query.andWhere('docs.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
-  }
-
-  async hasDuplicatedCnpj(
-    cnpj: string,
-    excludes: number[] = []
-  ): Promise<DocsEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('docs')
-      .where('docs.cnpj = :cnpj', { cnpj });
-
-    if (excludes.length > 0) {
-      query.andWhere('docs.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
-  }
-
-  async hasDuplicatedInscrEstadual(
-    inscr_estadual: string,
-    excludes: number[] = []
-  ): Promise<DocsEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('docs')
-      .where('docs.inscr_estadual = :inscr_estadual', { inscr_estadual });
-
-    if (excludes.length > 0) {
-      query.andWhere('docs.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
-  }
-
-  async hasDuplicatedInscrMunicipal(
-    inscr_municipal: string,
-    excludes: number[] = []
-  ): Promise<DocsEntity | null> {
-    const query = this.repo
-      .createQueryBuilder('docs')
-      .where('docs.inscr_municipal = :inscr_municipal', { inscr_municipal });
-
-    if (excludes.length > 0) {
-      query.andWhere('docs.id NOT IN (:...excludes)', { excludes });
-    }
-
-    return query.getOne();
   }
 
   // ============================================================
@@ -116,38 +59,6 @@ export class DocsRepository {
     const inscr_estadual = docs.inscr_estadual?.trim() || null;
     const inscr_municipal = docs.inscr_municipal?.trim() || null;
 
-    if (cpf) {
-      const duplicatedCpf = await this.hasDuplicatedCpf(cpf);
-      if (duplicatedCpf) {
-        throw new Error('CPF já cadastrado!');
-      }
-    }
-
-    if (cnpj) {
-      const duplicatedCnpj = await this.hasDuplicatedCnpj(cnpj);
-      if (duplicatedCnpj) {
-        throw new Error('CNPJ já cadastrado!');
-      }
-    }
-
-    if (inscr_estadual) {
-      const duplicatedInscrEstadual =
-        await this.hasDuplicatedInscrEstadual(inscr_estadual);
-
-      if (duplicatedInscrEstadual) {
-        throw new Error('Inscrição estadual já cadastrada!');
-      }
-    }
-
-    if (inscr_municipal) {
-      const duplicatedInscrMunicipal =
-        await this.hasDuplicatedInscrMunicipal(inscr_municipal);
-
-      if (duplicatedInscrMunicipal) {
-        throw new Error('Inscrição municipal já cadastrada!');
-      }
-    }
-
     const data = this.repo.create({
       ...docs,
       cpf,
@@ -158,15 +69,7 @@ export class DocsRepository {
       updatedBy: docs.updatedBy ?? 0
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Documento já cadastrado!');
-      }
-
-      throw error;
-    }
+    return this.salvarComDocumentosLivres(data);
   }
 
   async findOneDocsById(docsId: number): Promise<DocsEntity | null> {
@@ -218,44 +121,6 @@ export class DocsRepository {
         ? docs.inscr_municipal?.trim() || null
         : current.inscr_municipal;
 
-    if (cpf && cpf !== current.cpf) {
-      const duplicatedCpf = await this.hasDuplicatedCpf(cpf, [docsId]);
-      if (duplicatedCpf) {
-        throw new Error('CPF já cadastrado!');
-      }
-    }
-
-    if (cnpj && cnpj !== current.cnpj) {
-      const duplicatedCnpj = await this.hasDuplicatedCnpj(cnpj, [docsId]);
-      if (duplicatedCnpj) {
-        throw new Error('CNPJ já cadastrado!');
-      }
-    }
-
-    if (
-      inscr_estadual &&
-      inscr_estadual !== current.inscr_estadual
-    ) {
-      const duplicatedInscrEstadual =
-        await this.hasDuplicatedInscrEstadual(inscr_estadual, [docsId]);
-
-      if (duplicatedInscrEstadual) {
-        throw new Error('Inscrição estadual já cadastrada!');
-      }
-    }
-
-    if (
-      inscr_municipal &&
-      inscr_municipal !== current.inscr_municipal
-    ) {
-      const duplicatedInscrMunicipal =
-        await this.hasDuplicatedInscrMunicipal(inscr_municipal, [docsId]);
-
-      if (duplicatedInscrMunicipal) {
-        throw new Error('Inscrição municipal já cadastrada!');
-      }
-    }
-
     const data = this.repo.create({
       ...current,
       ...docs,
@@ -266,18 +131,22 @@ export class DocsRepository {
       id: docsId
     });
 
-    try {
-      return await this.repo.save(data);
-    } catch (error: any) {
-      if (error?.code === 'ER_DUP_ENTRY') {
-        throw new Error('Documento já cadastrado!');
-      }
+    return this.salvarComDocumentosLivres(data);
+  }
 
-      throw error;
-    }
+  /** Grava só se os documentos estiverem livres na empresa do cadastro. */
+  private async salvarComDocumentosLivres(data: DocsEntity): Promise<DocsEntity> {
+    const id_empresas = await empresaDoCadastro(this.repo.manager, data.id_cadastros);
+
+    return this.repo.manager.transaction(async (manager) => {
+      await travarEmpresa(manager, id_empresas);
+      await assertDocumentosLivres(manager, id_empresas, data, data.id ?? 0);
+      return manager.getRepository(DocsEntity).save(data);
+    });
   }
 
   async deleteDocsId(docsId: number): Promise<boolean> {
+    await assertSemDependentes('docs', Number(docsId));
     this.validateId(docsId);
 
     const result = await this.repo.delete(docsId);

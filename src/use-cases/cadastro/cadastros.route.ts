@@ -22,6 +22,9 @@ const cadastrosRoute = Router();
 cadastrosRoute.get('/', controller.findAllCadastros.bind(controller));
 
 // GET -> Pesquisa combinada
+// GET -> Localiza quem já existe por telefone, nome ou documento (antes de criar/importar)
+cadastrosRoute.get('/localizar', controller.localizar.bind(controller));
+
 cadastrosRoute.get('/search', controller.searchCadastrosAll.bind(controller));
 
 // GET -> Pesquisa por endereço aproximado

@@ -1,4 +1,5 @@
 // C:\repository\proj-full-stack-backend\src\use-cases\arquivado\arquivados.repository.ts
+import { HttpException } from '../../exceptions/HttpException';
 import {
   DataSource,
   DeepPartial,
@@ -80,6 +81,8 @@ export class ArquivadosRepository {
   }
 
   async deleteArquivadosId(arquivadosId: number): Promise<boolean> {
+    // O rastro do arquivamento nunca é apagado (regra da dona: nenhum id se perde).
+    throw new HttpException(409, 'O rastro de arquivamento não pode ser apagado');
     this.validateId(arquivadosId);
 
     const result = await this.repo.delete(arquivadosId);

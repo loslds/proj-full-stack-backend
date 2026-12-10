@@ -8,9 +8,7 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   ManyToOne,
-  JoinColumn,
-  CreateDateColumn,
-  UpdateDateColumn
+  JoinColumn
 } from 'typeorm';
 
 import { EstadosEntity } from '../estado/estados.entity';
@@ -59,22 +57,28 @@ export class CidadesEntity {
   })
   createdBy: number;
 
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 

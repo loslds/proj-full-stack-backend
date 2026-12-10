@@ -48,20 +48,13 @@ export const loginsService = {
           NOT NULL
           DEFAULT 0,
 
-        createdBy INT UNSIGNED
-          NOT NULL
-          DEFAULT 0,
+        createdBy INT UNSIGNED NOT NULL DEFAULT 0,
 
-        createdAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP,
+        createdAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
-        updatedBy INT UNSIGNED
-          NULL
-          DEFAULT 0,
+        updatedBy INT UNSIGNED NULL,
 
-        updatedAt DATETIME
-          DEFAULT CURRENT_TIMESTAMP
-          ON UPDATE CURRENT_TIMESTAMP,
+        updatedAt DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
         INDEX idx_logins_id_users (
           id_users

@@ -2,6 +2,7 @@
 
 // C:\repository\proj-full-stack-backend\src\use-cases\cliente\clientes.repository.ts
 
+import { assertSemDependentes } from '../../services/dependentes/dependentes.service';
 import {
   DataSource,
   DeepPartial,
@@ -10,6 +11,7 @@ import {
   Repository
 } from 'typeorm';
 
+import { somenteAtivos } from '../../helpers/arquivado';
 import { ClientesEntity } from './clientes.entity';
 import type { ClientesCreate } from './clientes.dto';
 
@@ -65,7 +67,7 @@ export class ClientesRepository {
     orderBy: FindOptionsOrder<ClientesEntity> = { id: 'ASC' }
   ): Promise<ClientesEntity[]> {
     return this.repo.find({
-      where,
+      where: somenteAtivos(where),
       relations: {
         pessoas: true,
         empresas: true
@@ -151,6 +153,7 @@ export class ClientesRepository {
   }
 
   async deleteClientesId(clientesId: number): Promise<boolean> {
+    await assertSemDependentes('clientes', Number(clientesId));
     this.validateId(clientesId);
 
     const result = await this.repo.delete(clientesId);
@@ -181,7 +184,7 @@ export class ClientesRepository {
     nome: string
   ): Promise<ClientesEntity[]> {
     return this.repo.find({
-      where: { nome },
+      where: { nome, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -206,7 +209,7 @@ export class ClientesRepository {
     fantasy: string
   ): Promise<ClientesEntity[]> {
     return this.repo.find({
-      where: { fantasy },
+      where: { fantasy, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -220,6 +223,7 @@ export class ClientesRepository {
   ): Promise<ClientesEntity[]> {
     const query = this.repo
       .createQueryBuilder('clientes')
+      .where('clientes.arquivado = 0')
       .leftJoinAndSelect('clientes.pessoas', 'pessoas')
       .leftJoinAndSelect('clientes.empresas', 'empresas')
       .orderBy('clientes.nome', 'ASC');
@@ -239,6 +243,7 @@ export class ClientesRepository {
   ): Promise<ClientesEntity[]> {
     const query = this.repo
       .createQueryBuilder('clientes')
+      .where('clientes.arquivado = 0')
       .leftJoinAndSelect('clientes.pessoas', 'pessoas')
       .leftJoinAndSelect('clientes.empresas', 'empresas')
       .orderBy('clientes.fantasy', 'ASC');
@@ -262,6 +267,7 @@ export class ClientesRepository {
   }): Promise<ClientesEntity[]> {
     const query = this.repo
       .createQueryBuilder('clientes')
+      .where('clientes.arquivado = 0')
       .leftJoinAndSelect('clientes.pessoas', 'pessoas')
       .leftJoinAndSelect('clientes.empresas', 'empresas')
       .orderBy('clientes.id', 'ASC');
@@ -303,7 +309,7 @@ export class ClientesRepository {
     pessoasId: number
   ): Promise<ClientesEntity[]> {
     return this.repo.find({
-      where: { id_pessoas: pessoasId },
+      where: { id_pessoas: pessoasId, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -316,7 +322,7 @@ export class ClientesRepository {
     empresasId: number
   ): Promise<ClientesEntity[]> {
     return this.repo.find({
-      where: { id_empresas: empresasId },
+      where: { id_empresas: empresasId, arquivado: 0 },
       relations: {
         pessoas: true,
         empresas: true
@@ -328,6 +334,7 @@ export class ClientesRepository {
   async listAllClientesDetails(): Promise<ClientesEntity[]> {
     return this.repo
       .createQueryBuilder('clientes')
+      .where('clientes.arquivado = 0')
       .leftJoinAndSelect('clientes.pessoas', 'pessoas')
       .leftJoinAndSelect('clientes.empresas', 'empresas')
       .orderBy('clientes.id', 'ASC')

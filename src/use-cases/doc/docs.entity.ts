@@ -5,21 +5,15 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
-  Unique
 } from 'typeorm';
 
 import { CadastrosEntity } from '../cadastro/cadastros.entity';
 
 @Entity('docs')
-@Unique(['cpf'])
-@Unique(['cnpj'])
-@Unique(['inscr_estadual'])
-@Unique(['inscr_municipal'])
+// únicos por empresa: services/cadastro/unicidade.ts
 @Index('idx_docs_id_cadastros', ['id_cadastros'])
 @Index('idx_docs_cpf', ['cpf'])
 @Index('idx_docs_cnpj', ['cnpj'])
@@ -97,21 +91,27 @@ export class DocsEntity {
   })
   createdBy: number;
 
-  @CreateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP'
   })
   createdAt: Date;
 
   @Column({
     type: 'int',
     unsigned: true,
-    nullable: false,
-    default: 0
+    nullable: true
   })
-  updatedBy: number;
+  updatedBy?: number;
 
-  @UpdateDateColumn({
-    type: 'datetime'
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    precision: null,
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP'
   })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
