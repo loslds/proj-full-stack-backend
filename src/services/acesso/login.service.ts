@@ -36,6 +36,7 @@ export type ResultadoLogin =
       ok: true;
       token: string;
       usuario: { id: number; id_cadastros: number; nome: string; foto: string };
+      permissoes: { modulo: string; cargo: string; acao: string; cor: string; nivel: number }[];
       empresa: { id: number; nome: string; fantasy: string; logo: string };
       id_login: number;
     }
@@ -253,11 +254,19 @@ export async function loginUsuario(entrada: {
       [u.id_cadastros]
     );
 
+    const [acesso] = await manager.query(
+      'SELECT permissoes FROM acessos WHERE id_users = ? ORDER BY id LIMIT 1',
+      [u.id]
+    );
+    const permissoes =
+      typeof acesso?.permissoes === 'string' ? JSON.parse(acesso.permissoes) : (acesso?.permissoes ?? []);
+
     return {
       ok: true,
       token,
       usuario: { id: u.id, id_cadastros: u.id_cadastros, nome: pessoa?.fantasy ?? identificador, foto: foto?.svg ?? '' },
       empresa: { id: empresa.id, nome: empresa.nome, fantasy: empresa.fantasy, logo: logo?.svg ?? '' },
+      permissoes,
       id_login: reg.insertId
     };
   });

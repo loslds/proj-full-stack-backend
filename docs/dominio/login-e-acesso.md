@@ -40,3 +40,7 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 ## Usuário da instalação
 
 O primeiro usuário é o Administrador. Ao gravar a tela Usuário, o servidor grava `users`, `chaves` (identificador, senha e PIN em hash) e `acessos.permissoes` com todos os módulos de `modulos` (cargo Administrador, ação de nível 5), sem escolha na tela. O ponto final do nome de alguns módulos ("Visitante.", "Recepção.") não vai para a permissão.
+
+## Senha x chave master no menu
+
+Logado com senha: módulos conforme `acessos.permissoes`; o Config exige nível 5. Chave master: só o Config e a Instalação (primeiro cadastro e correção de dados), também depois de concluída. A master abre com um usuário de nível menor logado; com Administrador logado fica bloqueada. As rotas e a API ainda não conferem permissão.
