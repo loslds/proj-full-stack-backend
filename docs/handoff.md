@@ -162,6 +162,7 @@ Estado em **2026-11-18**. Atualize ao fim de cada sessão de trabalho (data, o q
 | 2026-12-10 (texto da ajuda da Home) | **Dona:** pode trocar o texto; **esta não será a página do login geral, é somente a entrada (login) para a instalação.** `CardHlpHomePage` reescrita: síntese, acesso com a senha-master para instalar e remissão a "Como instalar"; saiu o texto de login geral e de resgate. Substitui a pendência da linha anterior. **A confirmar:** se o item "Login" do menu da Home sai, e onde ficará o login geral. |
 | 2026-12-10 (arquivos em install) | **Dona:** a Home fica onde estava; só os arquivos da instalação vão para `components/install`. Movidos `CardHlpInstall.tsx` e `useInstalacao.ts` (as três telas já estavam lá). |
 | 2026-12-10 (altura das janelas de abertura) | **Dona:** o conteúdo ultrapassava ou não chegava à borda de baixo da janela. As duas janelas agora têm a altura do conteúdo; na checagem só a lista rola, limitada à altura da tela. Medido no Firefox em 1366×500, 1280×720 e 1920×1080. |
+| 2026-12-10 (guardar o que saiu de uso) | **Dona:** foco no processo de instalação; **não apagar nada**; o que não é mais usado vai para `C:\repository\frontend-sgv` (fora dos projetos, só no PC dela), e o sistema continua funcionando. Movidos 8 arquivos da Home antiga; rota `/home-ant` retirada; lista em `proj-full-stack-frontend/docs/arquivos-guardados.md`. tsc e build OK. **A confirmar:** levar também os outros arquivos sem uso hoje (telas de cadastro, tabelas, módulos e layouts ainda sem rota). |
 
 ## Onde ainda mudar (2026-11-26)
 
