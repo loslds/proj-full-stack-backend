@@ -3,7 +3,8 @@
 // PRIMEIRO CADASTRO (instalação), em três etapas:
 //   1) empresa  -> `empresas` + o cadastro da própria empresa (sem papel);
 //   2) cadastro -> a pessoa responsável: `funcionarios` + `cadastros`;
-//   3) usuario  -> `users` + `chaves` (identificador, senha e PIN).
+//   3) usuario  -> `users` + `chaves` (identificador, senha e PIN) + `acessos`
+//                 (Administrador em todos os módulos).
 // Cada etapa grava tudo ou nada (transação) e pode ser reenviada para alterar.
 
 import { EntityManager } from 'typeorm';
@@ -15,7 +16,8 @@ import { foneParaGravar, soDigitos } from '../../helpers/telefone';
 import { hashSenha } from '../../helpers/senha';
 import { travarEmpresa } from '../cadastro/regrasCadastro';
 import { assertDocumentosLivres } from '../cadastro/unicidade';
-import { conferirLogo, copiarLogo, gravarLogo } from './logoEmpresa';
+import { darAcessoTotal } from './acessoTotal';
+import { conferirImagem, copiarImagem, gravarImagem } from './imagemCadastro';
 
 const texto = (max: number) => z.string().trim().max(max).default('');
 const nome = z.string().trim().min(3, 'Nome: ao menos 3 letras').max(60);
@@ -56,7 +58,9 @@ export const usuarioSchema = z.object({
   identificador: z.string().trim().min(3, 'Nome de acesso: ao menos 3 caracteres').max(60),
   // vazio = manter a senha já gravada (só na alteração)
   senha: z.union([z.literal(''), z.string().min(6, 'Senha: ao menos 6 caracteres').max(60)]),
-  pin: z.union([z.literal(''), z.string().min(4, 'PIN: ao menos 4 caracteres').max(30)])
+  pin: z.union([z.literal(''), z.string().min(4, 'PIN: ao menos 4 caracteres').max(30)]),
+  // vazio = manter a foto já gravada
+  foto: z.string().max(1_500_000, 'Foto muito grande').default('')
 });
 
 type Contato = z.infer<typeof responsavelSchema>;
@@ -172,7 +176,7 @@ async function idDoDocumento(m: EntityManager, id_cadastros: number): Promise<nu
 
 export async function salvarEmpresa(corpo: unknown): Promise<void> {
   const dados = empresaSchema.parse(corpo);
-  if (dados.logo) conferirLogo(dados.logo);
+  if (dados.logo) conferirImagem(dados.logo);
 
   const gravada = await AppDataSource.transaction(async (m) => {
     const pessoa = await umaLinha(m, 'SELECT sigla FROM pessoas WHERE id = ?', [dados.id_pessoas]);
@@ -200,11 +204,11 @@ export async function salvarEmpresa(corpo: unknown): Promise<void> {
       cpf: fisica ? digitos : null,
       cnpj: fisica ? null : digitos
     });
-    if (dados.logo) await gravarLogo(m, id_empresas!, id_cadastros, dados.logo);
+    if (dados.logo) await gravarImagem(m, 'logo', id_empresas!, id_cadastros, dados.logo);
     return id_empresas!;
   });
 
-  if (dados.logo) await copiarLogo(gravada, dados.logo);
+  if (dados.logo) await copiarImagem('logo', gravada, dados.logo);
 }
 
 export async function salvarResponsavel(corpo: unknown): Promise<void> {
@@ -240,10 +244,11 @@ export async function salvarResponsavel(corpo: unknown): Promise<void> {
 
 export async function salvarUsuario(corpo: unknown): Promise<void> {
   const dados = usuarioSchema.parse(corpo);
+  if (dados.foto) conferirImagem(dados.foto);
   const senha = dados.senha ? await hashSenha(dados.senha) : '';
   const pin = dados.pin ? await hashSenha(dados.pin) : '';
 
-  await AppDataSource.transaction(async (m) => {
+  const gravado = await AppDataSource.transaction(async (m) => {
     const empresa = await buscarEmpresa(m);
     const cadastro = empresa && (await cadastroDoResponsavel(m, empresa.id));
     if (!empresa || !cadastro) throw new HttpException(409, 'Faça primeiro as etapas anteriores');
@@ -270,7 +275,13 @@ export async function salvarUsuario(corpo: unknown): Promise<void> {
         [usuario.id, empresa.id, dados.identificador, senha, pin]
       );
     }
+
+    await darAcessoTotal(m, usuario.id);
+    if (dados.foto) await gravarImagem(m, 'foto', usuario.id, cadastro.id, dados.foto);
+    return usuario.id as number;
   });
+
+  if (dados.foto) await copiarImagem('foto', gravado, dados.foto);
 }
 
 /** Brasil sem o 55; outro país volta com "+", como a tela envia. */
@@ -317,6 +328,9 @@ export async function consultarCadastroInicial() {
     (await umaLinha(m, 'SELECT nome, fantasy FROM funcionarios WHERE id = ?', [responsavel.id_funcionarios]));
   const usuario = responsavel && (await usuarioDoCadastro(m, responsavel.id));
   const chave = usuario && (await chaveDoUsuario(m, usuario.id, empresa.id));
+  const foto = responsavel?.id_imagens
+    ? await umaLinha(m, 'SELECT svg FROM imagens WHERE id = ?', [responsavel.id_imagens])
+    : undefined;
 
   return {
     empresa: {
@@ -329,6 +343,8 @@ export async function consultarCadastroInicial() {
     cadastro: responsavel
       ? { nome: funcionario?.nome ?? '', fantasy: funcionario?.fantasy ?? '', ...(await contatoDe(responsavel)) }
       : null,
-    usuario: chave ? { identificador: chave.identificador, temPin: !!chave.pin_hash } : null
+    usuario: chave
+      ? { identificador: chave.identificador, temPin: !!chave.pin_hash, foto_atual: foto?.svg ?? '' }
+      : null
   };
 }

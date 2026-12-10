@@ -36,3 +36,7 @@ Status (2026-11-13): captura parcial; **grill depois de Cadastros**. `✔` = dec
 8. **Permissões**: `acessos` combina módulo + cargo + ação (níveis cumulativos Vis → Lista → Inc → Alt → Exc). Aplicar no backend (middleware) e não só no frontend.
 9. **Visitante** pelo e-mail, na internet: futuro ([vitrine-visitante.md](vitrine-visitante.md)).
 10. **Chave de instalação**: o que libera, expiração, validação online ou offline. Só deixar ponto de encaixe; não projetar agora.
+
+## Usuário da instalação
+
+O primeiro usuário é o Administrador. Ao gravar a tela Usuário, o servidor grava `users`, `chaves` (identificador, senha e PIN em hash) e `acessos.permissoes` com todos os módulos de `modulos` (cargo Administrador, ação de nível 5), sem escolha na tela. O ponto final do nome de alguns módulos ("Visitante.", "Recepção.") não vai para a permissão.
