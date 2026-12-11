@@ -366,6 +366,8 @@ export const slidesService = {
         const { url, conteudo } = COLUNAS[tipo];
         const endereco = row[url];
         if (!endereco) continue;
+        // fotos e vídeos das empresas ficam só na pasta permanente
+        if (endereco.startsWith('/assets/midias/')) continue;
 
         try {
           const relativo = URL_VALIDA.exec(endereco)?.[1];

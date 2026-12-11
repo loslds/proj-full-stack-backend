@@ -21,6 +21,17 @@ const slidesRoute = Router();
 // GET -> Lista todos os slides
 slidesRoute.get('/', controller.findAllSlides.bind(controller));
 
+// GET -> O que a Home e os Visitantes mostram: os da empresa, senão os padrão
+slidesRoute.get('/apresentacao', async (_req, res, next) => {
+  try {
+    const todos = await slidesRepository.findSlidesAll({ ativo: 1, id_clientes: 0, id_consumidores: 0 });
+    const empresa = todos.find(s => s.id_empresas > 0)?.id_empresas ?? 0;
+    res.json({ success: true, slides: todos.filter(s => s.id_empresas === empresa) });
+  } catch (erro) {
+    next(erro);
+  }
+});
+
 // GET -> Pesquisa combinada
 slidesRoute.get('/search', controller.searchSlidesAll.bind(controller));
 

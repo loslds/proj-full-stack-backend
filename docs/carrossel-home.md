@@ -50,6 +50,10 @@ Mesmo modelo das imagens (`services/table/slides.service.ts`); roda a cada subid
 
 Janela simples: nome (pesquisa repetido e sugere outros), vídeo e/ou imagem, descrição e botão de enviar. O sistema forma o nome do arquivo (`sld_cli_vdo...` / `sld_cli_img...`): minúsculas, sem acentos, espaços e símbolos, mais um número automático.
 
+**2026-12-11:** a inclusão fica em Config → Ferramentas, em janela modal. A descrição não é digitada: recebe o nome original do arquivo (sem a extensão), guardado antes de o sistema renomear. Vídeo com mais de 15 s é aceito e cortado na exibição. A origem é uma pasta do computador do servidor, informada na janela; `POST /api/slides-pasta/analisar` (`services/slides/analisarPasta.ts`) só lê e resume, sem gravar. **Antes de inserir** (dona, 2026-12-11): conteúdo igual (MD5), na pasta ou já gravado, não entra de novo; mesmo nome com conteúdo diferente entra com um número no nome. O Incluir aplica a mesma regra.
+
+**Gravação das mídias da empresa (2026-12-11):** `POST /api/slides-pasta/incluir` (`services/slides/incluirPasta.ts`) copia os arquivos para `C:/imagens-sgv/midias/empresa_<id>/{vdo,img}`, pasta que **nunca é limpa**; o banco guarda só nome, descrição e endereço (`/assets/midias/...`), sem o conteúdo. Essa pasta **não entra no backup do banco**. `GET /api/slides/apresentacao` devolve os slides da empresa ou, se não houver, os default.
+
 ### Regras a mostrar na página de inclusão de slides
 
 Pedido da dona (2026-11-27), texto guardado como ela enviou:

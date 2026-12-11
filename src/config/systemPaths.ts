@@ -31,6 +31,8 @@ export const SYSTEM_PATHS = {
 
   // Terminal-client / pasta pública
   IMAGENS_BASE,
+  // Fotos e vídeos das empresas. NUNCA é limpa na subida do sistema.
+  IMAGENS_MIDIAS: path.join(IMAGENS_BASE, 'midias'),
   IMAGENS_ARQ_ZIP: path.join(IMAGENS_BASE, 'arq_zip'),
 
   IMAGENS_DEFAULTS: path.join(IMAGENS_BASE, 'defaults'),
